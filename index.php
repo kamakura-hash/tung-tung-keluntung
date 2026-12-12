@@ -1,4 +1,4 @@
-<?php include "koneksi.php"; ?>
+<?php include "includes/koneksi.php"; ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>

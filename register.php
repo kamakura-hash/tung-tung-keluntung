@@ -1,59 +1,115 @@
-<?php include "includes/koneksi.php"; ?>
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Registrasi - TTK</title>
-    <link rel="stylesheet" href="assets/css/style.css">
-</head>
-<body>
-    <h1>Registrasi Anggota TTK</h1>
+<?php
+require_once "includes/init.php";
+if(isLoggedIn()){
+    header("Location: index.php");
+    exit();
+}
+$title = "Register";
+$errors = array();
+$name = "";
+$email = "";
+$phone = "";
+$businessType = "toko";
+$businessName = "";
+$address = "";
+if($_SERVER['REQUEST_METHOD'] == "POST"){
+    $name = trim($_POST['name']);
+    $email = trim($_POST['email']);
+    $phone = trim($_POST['phone']);
+    $password = $_POST['password'];
+    $confirm = $_POST['confirm_password'];
+    $businessType = $_POST['business_type'];
+    $businessName = trim($_POST['business_name']);
+    $address = trim($_POST['address']);
 
-    <?php if (isset($_GET['error'])): ?>
-        <p style="color:red;"><?= htmlspecialchars($_GET['error']) ?></p>
-    <?php endif; ?>
-
-    <form action="register_aksi.php" method="post" enctype="multipart/form-data">
-        <label>Nama Penanggung Jawab</label><br>
-        <input type="text" name="nama" required><br><br>
-
-        <label>Email</label><br>
-        <input type="email" name="email" required><br><br>
-
-        <label>Password</label><br>
-        <input type="password" name="password" required><br><br>
-
-        <label>Tipe</label><br>
-        <select name="tipe" required>
-            <option value="toko">Toko Kelontong</option>
-            <option value="korporasi">Korporasi</option>
-            <option value="institusi">Institusi</option>
-        </select><br><br>
-
-        <label>Nama Usaha/Organisasi</label><br>
-        <input type="text" name="nama_usaha" required><br><br>
-
-        <label>Alamat</label><br>
-        <textarea name="alamat" rows="3" cols="40" required></textarea><br><br>
-
-        <label>Kota</label><br>
-        <select name="kota" required>
-            <option value="Jakarta">Jakarta</option>
-            <option value="Bogor">Bogor</option>
-            <option value="Depok">Depok</option>
-            <option value="Tangerang">Tangerang</option>
-            <option value="Bekasi">Bekasi</option>
-        </select><br><br>
-
-        <label>Kecamatan</label><br>
-        <input type="text" name="kecamatan" required><br><br>
-
-        <label>Dokumen Verifikasi (KTP/NIB, format JPG/PNG/PDF, maks 2MB)</label><br>
-        <input type="file" name="dokumen" accept=".jpg,.jpeg,.png,.pdf" required><br><br>
-
-        <button type="submit">Daftar</button>
-    </form>
-
-    <p>Sudah punya akun? <a href="login.php">Masuk</a></p>
-</body>
-</html>
+    if($name == ""){
+        $errors['name'] = "Nama harus diisi.";
+    }
+    if($email == ""){
+        $errors['email'] = "Email harus diisi.";
+    } else if(!filter_var($email, FILTER_VALIDATE_EMAIL)){
+        $errors['email'] = "Format email tidak valid.";
+    } else{
+        $stmt = mysqli_prepare($conn, "SELECT user_id FROM users WHERE email = ?");
+        mysqli_stmt_bind_param($stmt, "s", $email);
+        mysqli_stmt_execute($stmt);
+        if(mysqli_num_rows(mysqli_stmt_get_result($stmt)) > 0){
+            $errors['email'] = "Email sudah terdaftar.";
+        }
+    }
+    if(!isOnlyNumbers($phone) || strlen($phone) < 10 || strlen($phone) > 13){
+        $errors['phone'] = "Nomor telepon harus angka, 10 - 13 digit.";
+    }
+    if(strlen($password) < 8){
+        $errors['password'] = "Password minimal 8 karakter.";
+    }
+    if($confirm != $password){
+        $errors['confirm'] = "Konfirmasi password harus sama.";
+    }
+    if($businessType != "toko" && $businessType != "korporasi"){
+        $businessType = "toko";
+    }
+    if($businessName == ""){
+        $errors['business_name'] = "Nama usaha harus diisi.";
+    }
+    if($address == ""){
+        $errors['address'] = "Alamat harus diisi.";
+    }
+    if(count($errors) == 0){
+        $document = saveUpload("document", "doc_" . $phone, true);
+        if($document == ""){
+            $errors['document'] = "Upload dokumen .jpg, .png, atau .pdf (maksimal 2MB).";
+        }
+    }
+    if(count($errors) == 0){
+        $hashed = password_hash($password, PASSWORD_DEFAULT);
+        $stmt = mysqli_prepare($conn, "INSERT INTO users (name, email, phone, password, role, business_type, business_name, address, document)
+            VALUES (?, ?, ?, ?, 'member', ?, ?, ?, ?)");
+        mysqli_stmt_bind_param($stmt, "ssssssss", $name, $email, $phone, $hashed, $businessType, $businessName, $address, $document);
+        mysqli_stmt_execute($stmt);
+        header("Location: login.php?register=success");
+        exit();
+    }
+}
+function showError($errors, $key){
+    if(isset($errors[$key])){
+        echo '<span class="error-text">' . e($errors[$key]) . '</span>';
+    }
+}
+include "includes/header.php";
+?>
+        <div class="card">
+            <form method="post" action="register.php" enctype="multipart/form-data">
+                <label for="name">Nama Penanggung Jawab</label>
+                <input type="text" id="name" name="name" value="<?= e($name) ?>">
+                <?php showError($errors, "name"); ?>
+                <label for="email">Email</label>
+                <input type="text" id="email" name="email" value="<?= e($email) ?>">
+                <?php showError($errors, "email"); ?>
+                <label for="phone">Nomor Telepon</label>
+                <input type="text" id="phone" name="phone" value="<?= e($phone) ?>">
+                <?php showError($errors, "phone"); ?>
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password">
+                <?php showError($errors, "password"); ?>
+                <label for="confirm_password">Konfirmasi Password</label>
+                <input type="password" id="confirm_password" name="confirm_password">
+                <?php showError($errors, "confirm"); ?>
+                <label for="business_type">Tipe Usaha</label>
+                <select id="business_type" name="business_type">
+                    <option value="toko">Toko Kelontong</option>
+                    <option value="korporasi" <?php if($businessType == "korporasi"){ echo "selected"; } ?>>Korporasi</option>
+                </select>
+                <label for="business_name">Nama Usaha</label>
+                <input type="text" id="business_name" name="business_name" value="<?= e($businessName) ?>">
+                <?php showError($errors, "business_name"); ?>
+                <label for="address">Alamat</label>
+                <textarea id="address" name="address"><?= e($address) ?></textarea>
+                <?php showError($errors, "address"); ?>
+                <label for="document">Dokumen Verifikasi (NPWP untuk korporasi, NIB/KTP untuk toko)</label>
+                <input type="file" id="document" name="document">
+                <?php showError($errors, "document"); ?>
+                <button type="submit" class="btn btn-primary btn-sm">Register</button>
+            </form>
+        </div>
+<?php include "includes/footer.php"; ?>

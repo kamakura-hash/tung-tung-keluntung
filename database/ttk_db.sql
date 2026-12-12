@@ -1,594 +1,131 @@
--- phpMyAdmin SQL Dump
--- version 5.2.1
--- https://www.phpmyadmin.net/
---
--- Host: 127.0.0.1
--- Generation Time: Nov 28, 2026 at 05:47 PM
--- Server version: 10.4.32-MariaDB
--- PHP Version: 8.2.12
-
-SET SQL_MODE = "NO_AUTO_VALUE_ON_ZERO";
-START TRANSACTION;
-SET time_zone = "+00:00";
-
-
-/*!40101 SET @OLD_CHARACTER_SET_CLIENT=@@CHARACTER_SET_CLIENT */;
-/*!40101 SET @OLD_CHARACTER_SET_RESULTS=@@CHARACTER_SET_RESULTS */;
-/*!40101 SET @OLD_COLLATION_CONNECTION=@@COLLATION_CONNECTION */;
-/*!40101 SET NAMES utf8mb4 */;
-
---
--- Database: `ttk_db`
---
-
--- --------------------------------------------------------
-
---
--- Table structure for table `anggota_profil`
---
-
-CREATE TABLE `anggota_profil` (
-  `id` int(11) NOT NULL,
-  `user_id` int(11) NOT NULL,
-  `tipe` varchar(20) NOT NULL,
-  `nama_usaha` varchar(150) NOT NULL,
-  `alamat` text DEFAULT NULL,
-  `kota` varchar(50) DEFAULT NULL,
-  `kecamatan` varchar(50) DEFAULT NULL,
-  `file_dokumen` varchar(255) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `discrepancy`
---
-
-CREATE TABLE `discrepancy` (
-  `id` int(11) NOT NULL,
-  `pesanan_detail_id` int(11) NOT NULL,
-  `jenis` varchar(20) NOT NULL,
-  `qty` int(11) NOT NULL,
-  `keterangan` text DEFAULT NULL,
-  `foto` varchar(255) DEFAULT NULL,
-  `penyelesaian` varchar(30) DEFAULT NULL,
-  `status` varchar(20) DEFAULT 'Dilaporkan',
-  `dibuat` datetime DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `distributor`
---
-
-CREATE TABLE `distributor` (
-  `id` int(11) NOT NULL,
-  `user_id` int(11) NOT NULL,
-  `nama_perusahaan` varchar(150) NOT NULL,
-  `alamat` text DEFAULT NULL,
-  `ambang_multidrop_kg` decimal(10,2) DEFAULT 50.00,
-  `status` varchar(20) DEFAULT 'menunggu'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `jendela`
---
-
-CREATE TABLE `jendela` (
-  `id` int(11) NOT NULL,
-  `kategori_id` int(11) NOT NULL,
-  `tgl_buka` date NOT NULL,
-  `batas_waktu` datetime NOT NULL,
-  `status` varchar(20) DEFAULT 'Buka'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `kategori`
---
-
-CREATE TABLE `kategori` (
-  `id` int(11) NOT NULL,
-  `nama` varchar(50) NOT NULL,
-  `hari_pesan` varchar(50) DEFAULT NULL,
-  `jam_batas` time DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `membership`
---
-
-CREATE TABLE `membership` (
-  `id` int(11) NOT NULL,
-  `user_id` int(11) NOT NULL,
-  `paket_id` int(11) NOT NULL,
-  `tgl_mulai` date DEFAULT NULL,
-  `tgl_berakhir` date DEFAULT NULL,
-  `bukti_transfer` varchar(255) DEFAULT NULL,
-  `status` varchar(20) DEFAULT 'menunggu'
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `mitra_3pl`
---
-
-CREATE TABLE `mitra_3pl` (
-  `id` int(11) NOT NULL,
-  `user_id` int(11) NOT NULL,
-  `nama` varchar(150) NOT NULL,
-  `kontak` varchar(50) DEFAULT NULL,
-  `area_layanan` varchar(100) DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `notifikasi`
---
-
-CREATE TABLE `notifikasi` (
-  `id` int(11) NOT NULL,
-  `user_id` int(11) NOT NULL,
-  `pesan` text NOT NULL,
-  `sudah_dibaca` tinyint(1) DEFAULT 0,
-  `dibuat` datetime DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `paket_membership`
---
-
-CREATE TABLE `paket_membership` (
-  `id` int(11) NOT NULL,
-  `nama` varchar(50) NOT NULL,
-  `durasi_bulan` int(11) NOT NULL,
-  `harga` decimal(12,2) NOT NULL,
-  `manfaat` text DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `pembayaran`
---
-
-CREATE TABLE `pembayaran` (
-  `id` int(11) NOT NULL,
-  `pesanan_id` int(11) NOT NULL,
-  `jenis` varchar(20) NOT NULL,
-  `jumlah` decimal(12,2) NOT NULL,
-  `bukti_transfer` varchar(255) DEFAULT NULL,
-  `status` varchar(20) DEFAULT 'menunggu',
-  `dibuat` datetime DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `pengiriman`
---
-
-CREATE TABLE `pengiriman` (
-  `id` int(11) NOT NULL,
-  `distributor_id` int(11) NOT NULL,
-  `mitra_3pl_id` int(11) DEFAULT NULL,
-  `skema` varchar(10) NOT NULL,
-  `status` varchar(30) DEFAULT 'Siap dikirim',
-  `tgl_kirim` date DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `pengiriman_tujuan`
---
-
-CREATE TABLE `pengiriman_tujuan` (
-  `id` int(11) NOT NULL,
-  `pengiriman_id` int(11) NOT NULL,
-  `pesanan_id` int(11) NOT NULL,
-  `urutan` int(11) DEFAULT NULL,
-  `kode_penerimaan` varchar(8) NOT NULL,
-  `status` varchar(30) DEFAULT 'Dalam pengiriman',
-  `waktu_diterima` datetime DEFAULT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `pesanan`
---
-
-CREATE TABLE `pesanan` (
-  `id` int(11) NOT NULL,
-  `no_pesanan` varchar(30) NOT NULL,
-  `user_id` int(11) NOT NULL,
-  `jendela_id` int(11) NOT NULL,
-  `distributor_id` int(11) NOT NULL,
-  `alamat_kirim` text DEFAULT NULL,
-  `metode_bayar` varchar(20) DEFAULT NULL,
-  `status_bayar` varchar(20) DEFAULT 'belum bayar',
-  `status` varchar(30) DEFAULT 'Menunggu konsolidasi',
-  `total` decimal(12,2) DEFAULT 0.00,
-  `dibuat` datetime DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `pesanan_detail`
---
-
-CREATE TABLE `pesanan_detail` (
-  `id` int(11) NOT NULL,
-  `pesanan_id` int(11) NOT NULL,
-  `produk_id` int(11) NOT NULL,
-  `qty` int(11) NOT NULL,
-  `qty_dikonfirmasi` int(11) DEFAULT NULL,
-  `harga` decimal(12,2) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `produk`
---
-
-CREATE TABLE `produk` (
-  `id` int(11) NOT NULL,
-  `kategori_id` int(11) NOT NULL,
-  `distributor_id` int(11) NOT NULL,
-  `nama` varchar(150) NOT NULL,
-  `merek` varchar(100) DEFAULT NULL,
-  `harga` decimal(12,2) NOT NULL,
-  `satuan` varchar(20) NOT NULL,
-  `berat_kg` decimal(10,2) NOT NULL,
-  `moq` int(11) NOT NULL,
-  `min_beli` int(11) NOT NULL DEFAULT 1,
-  `stok` int(11) NOT NULL DEFAULT 0,
-  `aturan_bayar` varchar(20) DEFAULT 'umum',
-  `persen_dp` decimal(5,2) DEFAULT 0.00
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
--- --------------------------------------------------------
-
---
--- Table structure for table `users`
---
-
-CREATE TABLE `users` (
-  `id` int(11) NOT NULL,
-  `nama` varchar(100) NOT NULL,
-  `email` varchar(100) NOT NULL,
-  `password` varchar(255) NOT NULL,
-  `role` varchar(20) NOT NULL,
-  `status_verifikasi` varchar(20) DEFAULT 'menunggu',
-  `dibuat` datetime DEFAULT current_timestamp()
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
-
---
--- Indexes for dumped tables
---
-
---
--- Indexes for table `anggota_profil`
---
-ALTER TABLE `anggota_profil`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `user_id` (`user_id`);
-
---
--- Indexes for table `discrepancy`
---
-ALTER TABLE `discrepancy`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `pesanan_detail_id` (`pesanan_detail_id`);
-
---
--- Indexes for table `distributor`
---
-ALTER TABLE `distributor`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `user_id` (`user_id`);
-
---
--- Indexes for table `jendela`
---
-ALTER TABLE `jendela`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `kategori_id` (`kategori_id`);
-
---
--- Indexes for table `kategori`
---
-ALTER TABLE `kategori`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indexes for table `membership`
---
-ALTER TABLE `membership`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `user_id` (`user_id`),
-  ADD KEY `paket_id` (`paket_id`);
-
---
--- Indexes for table `mitra_3pl`
---
-ALTER TABLE `mitra_3pl`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `user_id` (`user_id`);
-
---
--- Indexes for table `notifikasi`
---
-ALTER TABLE `notifikasi`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `user_id` (`user_id`);
-
---
--- Indexes for table `paket_membership`
---
-ALTER TABLE `paket_membership`
-  ADD PRIMARY KEY (`id`);
-
---
--- Indexes for table `pembayaran`
---
-ALTER TABLE `pembayaran`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `pesanan_id` (`pesanan_id`);
-
---
--- Indexes for table `pengiriman`
---
-ALTER TABLE `pengiriman`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `distributor_id` (`distributor_id`),
-  ADD KEY `mitra_3pl_id` (`mitra_3pl_id`);
-
---
--- Indexes for table `pengiriman_tujuan`
---
-ALTER TABLE `pengiriman_tujuan`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `kode_penerimaan` (`kode_penerimaan`),
-  ADD KEY `pengiriman_id` (`pengiriman_id`),
-  ADD KEY `pesanan_id` (`pesanan_id`);
-
---
--- Indexes for table `pesanan`
---
-ALTER TABLE `pesanan`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `no_pesanan` (`no_pesanan`),
-  ADD KEY `user_id` (`user_id`),
-  ADD KEY `jendela_id` (`jendela_id`),
-  ADD KEY `distributor_id` (`distributor_id`);
-
---
--- Indexes for table `pesanan_detail`
---
-ALTER TABLE `pesanan_detail`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `pesanan_id` (`pesanan_id`),
-  ADD KEY `produk_id` (`produk_id`);
-
---
--- Indexes for table `produk`
---
-ALTER TABLE `produk`
-  ADD PRIMARY KEY (`id`),
-  ADD KEY `kategori_id` (`kategori_id`),
-  ADD KEY `distributor_id` (`distributor_id`);
-
---
--- Indexes for table `users`
---
-ALTER TABLE `users`
-  ADD PRIMARY KEY (`id`),
-  ADD UNIQUE KEY `email` (`email`);
-
---
--- AUTO_INCREMENT for dumped tables
---
-
---
--- AUTO_INCREMENT for table `anggota_profil`
---
-ALTER TABLE `anggota_profil`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `discrepancy`
---
-ALTER TABLE `discrepancy`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `distributor`
---
-ALTER TABLE `distributor`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `jendela`
---
-ALTER TABLE `jendela`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `kategori`
---
-ALTER TABLE `kategori`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `membership`
---
-ALTER TABLE `membership`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `mitra_3pl`
---
-ALTER TABLE `mitra_3pl`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `notifikasi`
---
-ALTER TABLE `notifikasi`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `paket_membership`
---
-ALTER TABLE `paket_membership`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `pembayaran`
---
-ALTER TABLE `pembayaran`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `pengiriman`
---
-ALTER TABLE `pengiriman`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `pengiriman_tujuan`
---
-ALTER TABLE `pengiriman_tujuan`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `pesanan`
---
-ALTER TABLE `pesanan`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `pesanan_detail`
---
-ALTER TABLE `pesanan_detail`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `produk`
---
-ALTER TABLE `produk`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- AUTO_INCREMENT for table `users`
---
-ALTER TABLE `users`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
-
---
--- Constraints for dumped tables
---
-
---
--- Constraints for table `anggota_profil`
---
-ALTER TABLE `anggota_profil`
-  ADD CONSTRAINT `anggota_profil_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`);
-
---
--- Constraints for table `discrepancy`
---
-ALTER TABLE `discrepancy`
-  ADD CONSTRAINT `discrepancy_ibfk_1` FOREIGN KEY (`pesanan_detail_id`) REFERENCES `pesanan_detail` (`id`);
-
---
--- Constraints for table `distributor`
---
-ALTER TABLE `distributor`
-  ADD CONSTRAINT `distributor_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`);
-
---
--- Constraints for table `jendela`
---
-ALTER TABLE `jendela`
-  ADD CONSTRAINT `jendela_ibfk_1` FOREIGN KEY (`kategori_id`) REFERENCES `kategori` (`id`);
-
---
--- Constraints for table `membership`
---
-ALTER TABLE `membership`
-  ADD CONSTRAINT `membership_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`),
-  ADD CONSTRAINT `membership_ibfk_2` FOREIGN KEY (`paket_id`) REFERENCES `paket_membership` (`id`);
-
---
--- Constraints for table `mitra_3pl`
---
-ALTER TABLE `mitra_3pl`
-  ADD CONSTRAINT `mitra_3pl_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`);
-
---
--- Constraints for table `notifikasi`
---
-ALTER TABLE `notifikasi`
-  ADD CONSTRAINT `notifikasi_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`);
-
---
--- Constraints for table `pembayaran`
---
-ALTER TABLE `pembayaran`
-  ADD CONSTRAINT `pembayaran_ibfk_1` FOREIGN KEY (`pesanan_id`) REFERENCES `pesanan` (`id`);
-
---
--- Constraints for table `pengiriman`
---
-ALTER TABLE `pengiriman`
-  ADD CONSTRAINT `pengiriman_ibfk_1` FOREIGN KEY (`distributor_id`) REFERENCES `distributor` (`id`),
-  ADD CONSTRAINT `pengiriman_ibfk_2` FOREIGN KEY (`mitra_3pl_id`) REFERENCES `mitra_3pl` (`id`);
-
---
--- Constraints for table `pengiriman_tujuan`
---
-ALTER TABLE `pengiriman_tujuan`
-  ADD CONSTRAINT `pengiriman_tujuan_ibfk_1` FOREIGN KEY (`pengiriman_id`) REFERENCES `pengiriman` (`id`),
-  ADD CONSTRAINT `pengiriman_tujuan_ibfk_2` FOREIGN KEY (`pesanan_id`) REFERENCES `pesanan` (`id`);
-
---
--- Constraints for table `pesanan`
---
-ALTER TABLE `pesanan`
-  ADD CONSTRAINT `pesanan_ibfk_1` FOREIGN KEY (`user_id`) REFERENCES `users` (`id`),
-  ADD CONSTRAINT `pesanan_ibfk_2` FOREIGN KEY (`jendela_id`) REFERENCES `jendela` (`id`),
-  ADD CONSTRAINT `pesanan_ibfk_3` FOREIGN KEY (`distributor_id`) REFERENCES `distributor` (`id`);
-
---
--- Constraints for table `pesanan_detail`
---
-ALTER TABLE `pesanan_detail`
-  ADD CONSTRAINT `pesanan_detail_ibfk_1` FOREIGN KEY (`pesanan_id`) REFERENCES `pesanan` (`id`),
-  ADD CONSTRAINT `pesanan_detail_ibfk_2` FOREIGN KEY (`produk_id`) REFERENCES `produk` (`id`);
-
---
--- Constraints for table `produk`
---
-ALTER TABLE `produk`
-  ADD CONSTRAINT `produk_ibfk_1` FOREIGN KEY (`kategori_id`) REFERENCES `kategori` (`id`),
-  ADD CONSTRAINT `produk_ibfk_2` FOREIGN KEY (`distributor_id`) REFERENCES `distributor` (`id`);
-COMMIT;
-
-/*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
-/*!40101 SET CHARACTER_SET_RESULTS=@OLD_CHARACTER_SET_RESULTS */;
-/*!40101 SET COLLATION_CONNECTION=@OLD_COLLATION_CONNECTION */;
+-- Database Tung Tung Keluntung. Import file ini lewat phpMyAdmin.
+DROP DATABASE IF EXISTS ttk_db;
+CREATE DATABASE ttk_db;
+USE ttk_db;
+
+CREATE TABLE users (
+    user_id INT AUTO_INCREMENT PRIMARY KEY,
+    name VARCHAR(100) NOT NULL,
+    email VARCHAR(100) NOT NULL UNIQUE,
+    phone VARCHAR(20) NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    role VARCHAR(20) NOT NULL,
+    business_type VARCHAR(20),
+    business_name VARCHAR(150),
+    address TEXT,
+    document VARCHAR(255),
+    status VARCHAR(20) NOT NULL DEFAULT 'pending'
+);
+
+CREATE TABLE memberships (
+    membership_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    package_name VARCHAR(50) NOT NULL,
+    price INT NOT NULL,
+    proof VARCHAR(255) NOT NULL,
+    start_date DATE,
+    end_date DATE,
+    status VARCHAR(20) NOT NULL DEFAULT 'pending',
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+);
+
+CREATE TABLE categories (
+    category_id INT AUTO_INCREMENT PRIMARY KEY,
+    category_name VARCHAR(50) NOT NULL,
+    requires_prepay INT NOT NULL DEFAULT 0
+);
+
+CREATE TABLE schedules (
+    schedule_id INT AUTO_INCREMENT PRIMARY KEY,
+    category_id INT NOT NULL,
+    day_name VARCHAR(10) NOT NULL,
+    FOREIGN KEY (category_id) REFERENCES categories(category_id)
+);
+
+CREATE TABLE products (
+    product_id INT AUTO_INCREMENT PRIMARY KEY,
+    category_id INT NOT NULL,
+    product_name VARCHAR(150) NOT NULL,
+    brand VARCHAR(100) NOT NULL,
+    price INT NOT NULL,
+    unit VARCHAR(20) NOT NULL,
+    weight_kg DECIMAL(6,2) NOT NULL,
+    moq INT NOT NULL,
+    stock INT NOT NULL DEFAULT 0,
+    FOREIGN KEY (category_id) REFERENCES categories(category_id)
+);
+
+CREATE TABLE orders (
+    order_id INT AUTO_INCREMENT PRIMARY KEY,
+    user_id INT NOT NULL,
+    order_date DATE NOT NULL,
+    address TEXT NOT NULL,
+    payment_method VARCHAR(20) NOT NULL,
+    payment_status VARCHAR(20) NOT NULL DEFAULT 'belum bayar',
+    total INT NOT NULL,
+    status VARCHAR(30) NOT NULL DEFAULT 'Menunggu',
+    shipping VARCHAR(10),
+    received_date DATE,
+    FOREIGN KEY (user_id) REFERENCES users(user_id)
+);
+
+CREATE TABLE order_items (
+    item_id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT NOT NULL,
+    product_id INT NOT NULL,
+    qty INT NOT NULL,
+    price INT NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'menunggu',
+    FOREIGN KEY (order_id) REFERENCES orders(order_id),
+    FOREIGN KEY (product_id) REFERENCES products(product_id)
+);
+
+CREATE TABLE payments (
+    payment_id INT AUTO_INCREMENT PRIMARY KEY,
+    order_id INT NOT NULL,
+    amount INT NOT NULL,
+    payment_proof VARCHAR(255) NOT NULL,
+    status VARCHAR(20) NOT NULL DEFAULT 'pending',
+    FOREIGN KEY (order_id) REFERENCES orders(order_id)
+);
+
+CREATE TABLE complaints (
+    complaint_id INT AUTO_INCREMENT PRIMARY KEY,
+    item_id INT NOT NULL,
+    complaint_type VARCHAR(30) NOT NULL,
+    qty INT NOT NULL,
+    description TEXT NOT NULL,
+    resolution VARCHAR(50),
+    status VARCHAR(20) NOT NULL DEFAULT 'Dilaporkan',
+    FOREIGN KEY (item_id) REFERENCES order_items(item_id)
+);
+
+-- Data awal. Password semua akun: password123
+INSERT INTO users (name, email, phone, password, role, business_type, business_name, address, status) VALUES
+('Admin', 'admin@gmail.com', '081100000001', '$2y$10$dM5i1ifhjnTDzhgcZmorYeKu6tg.YkT4VePf8KHvdQCPAa12dDyuK', 'admin', NULL, NULL, NULL, 'verified'),
+('Distributor', 'distributor@gmail.com', '081100000002', '$2y$10$dM5i1ifhjnTDzhgcZmorYeKu6tg.YkT4VePf8KHvdQCPAa12dDyuK', 'distributor', NULL, 'Distributor Utama', 'Bekasi', 'verified'),
+('Kargo', 'kargo@gmail.com', '081100000003', '$2y$10$dM5i1ifhjnTDzhgcZmorYeKu6tg.YkT4VePf8KHvdQCPAa12dDyuK', '3pl', NULL, 'Kargo Cepat', 'Jakarta', 'verified'),
+('Budi', 'toko@gmail.com', '081100000004', '$2y$10$dM5i1ifhjnTDzhgcZmorYeKu6tg.YkT4VePf8KHvdQCPAa12dDyuK', 'member', 'toko', 'Toko Budi', 'Jl. Melati 1, Tebet, Jakarta', 'verified');
+
+INSERT INTO memberships (user_id, package_name, price, proof, start_date, end_date, status) VALUES
+(4, 'Tahunan', 500000, '', '2026-12-01', '2027-12-01', 'active');
+
+INSERT INTO categories (category_name, requires_prepay) VALUES
+('Minyak Goreng', 0), ('Beras', 0), ('Mi Instan', 0), ('Susu', 0), ('Rokok', 1), ('Gula', 0);
+
+INSERT INTO schedules (category_id, day_name) VALUES
+(1, 'Monday'), (1, 'Thursday'), (2, 'Monday'), (2, 'Thursday'),
+(3, 'Tuesday'), (3, 'Friday'), (4, 'Tuesday'), (4, 'Friday'),
+(5, 'Wednesday'), (5, 'Saturday'), (5, 'Sunday'), (6, 'Wednesday'), (6, 'Saturday'), (6, 'Sunday');
+
+INSERT INTO products (category_id, product_name, brand, price, unit, weight_kg, moq, stock) VALUES
+(1, 'Minyak Goreng 2L', 'Bimoli', 210000, 'dus', 12, 8, 100),
+(1, 'Minyak Goreng 2L', 'Sania', 205000, 'dus', 12, 8, 100),
+(2, 'Beras Premium 5kg', 'Topi Koki', 74000, 'karung', 5, 20, 300),
+(3, 'Mi Goreng', 'Indomie', 110000, 'dus', 3.5, 10, 200),
+(3, 'Mi Goreng', 'Mie Sedaap', 105000, 'dus', 3.5, 10, 200),
+(4, 'Susu UHT Cokelat', 'Ultra Milk', 135000, 'dus', 6, 10, 100),
+(4, 'Susu Kental Manis', 'Frisian Flag', 240000, 'dus', 10, 8, 80),
+(5, 'Surya 12', 'Gudang Garam', 250000, 'slop', 0.3, 5, 80),
+(5, 'Super 12', 'Djarum', 230000, 'slop', 0.3, 5, 80),
+(6, 'Gula Pasir 1kg', 'Gulaku', 195000, 'dus', 12, 10, 100);

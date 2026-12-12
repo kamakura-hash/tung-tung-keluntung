@@ -1,6 +1,7 @@
 <?php
-session_start();
+require_once "includes/init.php";
+$_SESSION = array();
 session_destroy();
-header("Location: login.php");
-exit;
+header("Location: index.php");
+exit();
 ?>

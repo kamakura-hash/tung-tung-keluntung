@@ -1,56 +1,40 @@
 <?php
-include "includes/koneksi.php";
-session_start(); // tetap mulai session untuk tahu status login, tapi tidak memaksa redirect
-
-$keyword = isset($_GET['cari']) ? trim($_GET['cari']) : '';
-$keyword_esc = mysqli_real_escape_string($koneksi, $keyword);
-
-$query = "SELECT produk.*, kategori.nama AS nama_kategori, distributor.nama_perusahaan
-          FROM produk
-          JOIN kategori ON produk.kategori_id = kategori.id
-          JOIN distributor ON produk.distributor_id = distributor.id
-          WHERE produk.nama LIKE '%$keyword_esc%'
-          ORDER BY produk.nama ASC";
-$hasil = mysqli_query($koneksi, $query);
+require_once "includes/init.php";
+$title = "Katalog Produk";
+$keyword = "";
+$categoryId = "";
+if(isset($_GET['keyword'])){
+    $keyword = $_GET['keyword'];
+}
+if(isset($_GET['category_id'])){
+    $categoryId = $_GET['category_id'];
+}
+$keywordLike = "%" . $keyword . "%";
+$categoryNumber = (int) $categoryId;
+$stmt = mysqli_prepare($conn, "SELECT products.*, categories.category_name FROM products
+    JOIN categories ON products.category_id = categories.category_id
+    WHERE (products.product_name LIKE ? OR products.brand LIKE ?) AND (products.category_id = ? OR ? = 0)
+    ORDER BY categories.category_name ASC, products.brand ASC");
+mysqli_stmt_bind_param($stmt, "ssii", $keywordLike, $keywordLike, $categoryNumber, $categoryNumber);
+mysqli_stmt_execute($stmt);
+$products = mysqli_stmt_get_result($stmt);
+include "includes/header.php";
 ?>
-<!DOCTYPE html>
-<html lang="id">
-<head>
-    <meta charset="UTF-8">
-    <title>Katalog Produk - TTK</title>
-    <link rel="stylesheet" href="assets/css/style.css">
-</head>
-<body>
-    <h1>Katalog Produk</h1>
-
-    <?php if (isset($_SESSION['user_id'])): ?>
-        <p>Halo, <?= htmlspecialchars($_SESSION['nama']) ?> | <a href="logout.php">Keluar</a></p>
-    <?php else: ?>
-        <p><a href="login.php">Masuk</a> atau <a href="register.php">Daftar</a> untuk mulai belanja</p>
-    <?php endif; ?>
-
-    <form action="katalog.php" method="get">
-        <input type="text" name="cari" placeholder="Cari produk..." value="<?= htmlspecialchars($keyword) ?>">
-        <button type="submit">Cari</button>
-    </form>
-
-    <div class="grid-produk">
-        <?php while ($produk = mysqli_fetch_assoc($hasil)): ?>
-            <div class="kartu-produk">
-                <h3><?= htmlspecialchars($produk['nama']) ?></h3>
-                <p><?= htmlspecialchars($produk['nama_kategori']) ?> · <?= htmlspecialchars($produk['nama_perusahaan']) ?></p>
-                <p>Rp <?= number_format($produk['harga'], 0, ',', '.') ?> / <?= htmlspecialchars($produk['satuan']) ?></p>
-
-                <?php if ($produk['stok'] <= 0): ?>
-                    <p style="color:red;">Stok habis</p>
-                <?php else: ?>
-                    <form action="anggota/tambah_keranjang.php" method="post">
-                        <input type="hidden" name="produk_id" value="<?= $produk['id'] ?>">
-                        <button type="submit">Tambah ke Keranjang</button>
-                    </form>
-                <?php endif; ?>
-            </div>
-        <?php endwhile; ?>
-    </div>
-</body>
-</html>
+        <?php if(mysqli_num_rows($products) == 0){ ?>
+            <div class="card"><p>Produk tidak ditemukan.</p></div>
+        <?php } ?>
+        <div class="doctor-grid">
+            <?php while($product = mysqli_fetch_assoc($products)){ ?>
+                <div class="card doctor-card">
+                    <h3><?= e($product['brand']) ?></h3>
+                    <p><?= e($product['product_name']) ?></p>
+                    <p><b>Kategori:</b> <?= e($product['category_name']) ?></p>
+                    <p><b>Harga:</b> <?= rupiah($product['price']) ?> / <?= e($product['unit']) ?></p>
+                    <p><b>Stok:</b> <?= $product['stock'] > 0 ? "Tersedia" : "Habis" ?></p>
+                    <p><b>Dijual hari:</b> <?= categoryDays($conn, $product['category_id']) ?></p>
+                    <br>
+                    <a class="btn btn-outline btn-sm" href="produk.php?product_id=<?= $product['product_id'] ?>">Lihat Produk</a>
+                </div>
+            <?php } ?>
+        </div>
+<?php include "includes/footer.php"; ?>

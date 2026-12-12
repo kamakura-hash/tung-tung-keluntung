@@ -1,0 +1,127 @@
+<?php
+require_once "includes/init.php";
+requireRole("admin");
+$title = "Admin - Pesanan";
+$error = "";
+$success = "";
+
+// gabungkan pesanan satu tanggal, lalu bandingkan total per produk dengan MOQ
+if($_SERVER['REQUEST_METHOD'] == "POST"){
+    $date = $_POST['order_date'];
+    $stmt = mysqli_prepare($conn, "SELECT payments.payment_id FROM payments JOIN orders ON payments.order_id = orders.order_id
+        WHERE orders.order_date = ? AND orders.status = 'Menunggu' AND payments.status = 'pending'");
+    mysqli_stmt_bind_param($stmt, "s", $date);
+    mysqli_stmt_execute($stmt);
+    if(mysqli_num_rows(mysqli_stmt_get_result($stmt)) > 0){
+        $error = "Masih ada pembayaran yang belum diverifikasi. Verifikasi dulu di menu Pembayaran.";
+    } else{
+        $stmt = mysqli_prepare($conn, "SELECT order_items.item_id, order_items.order_id, order_items.product_id, order_items.qty,
+            products.moq, orders.payment_method, orders.payment_status FROM order_items
+            JOIN orders ON order_items.order_id = orders.order_id
+            JOIN products ON order_items.product_id = products.product_id
+            WHERE orders.order_date = ? AND orders.status = 'Menunggu'");
+        mysqli_stmt_bind_param($stmt, "s", $date);
+        mysqli_stmt_execute($stmt);
+        $result = mysqli_stmt_get_result($stmt);
+        $items = array();
+        $totalQty = array();
+        while($row = mysqli_fetch_assoc($result)){
+            // COD boleh langsung, Transfer/DP harus sudah dibayar
+            $row['paid'] = $row['payment_method'] == "COD" || $row['payment_status'] != "belum bayar";
+            if($row['paid']){
+                if(!isset($totalQty[$row['product_id']])){
+                    $totalQty[$row['product_id']] = 0;
+                }
+                $totalQty[$row['product_id']] = $totalQty[$row['product_id']] + $row['qty'];
+            }
+            $items[] = $row;
+        }
+        $orderIds = array();
+        foreach($items as $item){
+            $status = "batal";
+            if($item['paid'] && $totalQty[$item['product_id']] >= $item['moq']){
+                $status = "diteruskan";
+            }
+            $itemId = (int) $item['item_id'];
+            mysqli_query($conn, "UPDATE order_items SET status = '$status' WHERE item_id = $itemId");
+            $orderIds[$item['order_id']] = $item['order_id'];
+        }
+        // hitung ulang total tiap pesanan dari barang yang diteruskan
+        foreach($orderIds as $orderId){
+            $orderId = (int) $orderId;
+            $rows = mysqli_query($conn, "SELECT qty, price FROM order_items WHERE order_id = $orderId AND status = 'diteruskan'");
+            $total = 0;
+            while($row = mysqli_fetch_assoc($rows)){
+                $total = $total + $row['qty'] * $row['price'];
+            }
+            if($total == 0){
+                mysqli_query($conn, "UPDATE orders SET status = 'Tidak diproses' WHERE order_id = $orderId");
+            } else{
+                mysqli_query($conn, "UPDATE orders SET status = 'Diteruskan', total = $total WHERE order_id = $orderId");
+            }
+        }
+        $success = count($orderIds) . " pesanan diproses.";
+    }
+}
+
+$dates = array();
+$result = mysqli_query($conn, "SELECT order_date FROM orders WHERE status = 'Menunggu' ORDER BY order_date ASC");
+while($row = mysqli_fetch_assoc($result)){
+    $dates[$row['order_date']] = $row['order_date'];
+}
+$orders = mysqli_query($conn, "SELECT orders.*, users.business_name FROM orders
+    JOIN users ON orders.user_id = users.user_id ORDER BY orders.order_id DESC");
+include "includes/header.php";
+?>
+        <?php foreach($dates as $date){ ?>
+            <?php
+            $summary = mysqli_query($conn, "SELECT products.product_id, products.brand, products.product_name, products.moq, order_items.qty
+                FROM order_items JOIN orders ON order_items.order_id = orders.order_id
+                JOIN products ON order_items.product_id = products.product_id
+                WHERE orders.order_date = '$date' AND orders.status = 'Menunggu' ORDER BY products.brand ASC");
+            $list = array();
+            while($item = mysqli_fetch_assoc($summary)){
+                $id = $item['product_id'];
+                if(!isset($list[$id])){
+                    $list[$id] = array("name" => $item['brand'] . " " . $item['product_name'], "moq" => $item['moq'], "qty" => 0);
+                }
+                $list[$id]['qty'] = $list[$id]['qty'] + $item['qty'];
+            }
+            ?>
+            <div class="card">
+                <h3>Gabungan pesanan tanggal <?= e($date) ?> (batas jam <?= $deadlineHour ?>.00)</h3>
+                <table>
+                    <tr><th>Produk</th><th>Total dipesan</th><th>MOQ</th></tr>
+                    <?php foreach($list as $item){ ?>
+                        <tr><td><?= e($item['name']) ?></td><td><?= $item['qty'] ?></td><td><?= $item['moq'] ?></td></tr>
+                    <?php } ?>
+                </table>
+                <br>
+                <form method="post" action="admin_orders.php" onsubmit="return confirm('Tutup dan proses pesanan tanggal ini?')">
+                    <input type="hidden" name="order_date" value="<?= e($date) ?>">
+                    <button type="submit" class="btn btn-primary btn-sm">Proses Pesanan</button>
+                </form>
+            </div>
+        <?php } ?>
+
+        <h2>Semua Pesanan</h2>
+        <div class="table-card">
+            <table>
+                <tr><th>No</th><th>Tanggal</th><th>Toko</th><th>Barang</th><th>Total</th><th>Pembayaran</th><th>Status</th></tr>
+                <?php if(mysqli_num_rows($orders) == 0){ ?>
+                    <tr><td colspan="7">Belum ada pesanan.</td></tr>
+                <?php } ?>
+                <?php while($order = mysqli_fetch_assoc($orders)){ ?>
+                    <tr>
+                        <td>#<?= $order['order_id'] ?></td>
+                        <td><?= e($order['order_date']) ?></td>
+                        <td><?= e($order['business_name']) ?></td>
+                        <td><?php $orderId = $order['order_id']; include "includes/order_items.php"; ?></td>
+                        <td><?= rupiah($order['total']) ?></td>
+                        <td><?= e($order['payment_method']) ?> - <?= e($order['payment_status']) ?></td>
+                        <td><span class="status-text"><?= e($order['status']) ?></span></td>
+                    </tr>
+                <?php } ?>
+            </table>
+        </div>
+<?php include "includes/footer.php"; ?>

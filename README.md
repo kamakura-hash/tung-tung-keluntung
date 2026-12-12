@@ -1,1 +1,33 @@
-# tung-tung-keluntung
+# Tung Tung Keluntung (TTK)
+
+## Cara menjalankan
+1. Taruh folder di `C:\xampp\htdocs\`, lalu start Apache dan MySQL di XAMPP.
+2. Buka `http://localhost/phpmyadmin`, tab Import, pilih `database/ttk_db.sql`.
+   File ini membuat ulang database `ttk_db` (data lama terhapus).
+3. Buka `http://localhost/ttk/`.
+
+## Akun contoh (password semua: password123)
+| Peran | Email |
+|---|---|
+| Admin | admin@gmail.com |
+| Anggota | toko@gmail.com |
+| Distributor | distributor@gmail.com |
+| 3PL | kargo@gmail.com |
+
+## Jadwal jual
+| Hari | Kategori |
+|---|---|
+| Senin, Kamis | Minyak Goreng, Beras |
+| Selasa, Jumat | Mi Instan, Susu |
+| Rabu, Sabtu, Minggu | Rokok, Gula |
+
+Batas pemesanan jam 23.00 setiap hari.
+
+## Alur
+1. Tamu melihat katalog lalu daftar (upload dokumen).
+2. Admin memverifikasi akun. Anggota membayar membership, Admin mengaktifkan.
+3. Anggota memesan produk yang dibuka hari itu. Transfer/DP diverifikasi Admin.
+4. Admin menekan "Proses Pesanan": produk yang memenuhi MOQ diteruskan.
+5. Distributor menyiapkan barang. Di bawah 50 kg lewat 3PL, selebihnya truk.
+6. 3PL/distributor mengirim sampai Tiba. Anggota menerima dan bisa melapor.
+7. Distributor menangani laporan, Admin melihat rekap.

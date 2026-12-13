@@ -2,18 +2,23 @@
 require_once "includes/init.php";
 $title = "Paket Membership";
 $hideTitle = true;
+//Harga paket, lalu hitung berapa hemat kalau ambil 6 bulan dibanding 2 kali paket 3 bulan. Ini pakai ilmu dari PPT sesi 7 soal operator hitung-hitungan
 $packages = membershipPackages();
-$normalPrice = $packages[0]['price'] * 2; // 6 bulan kalau dibeli 2 kali paket 3 bulan
+//Harga kalau beli 3 bulan sebanyak dua kali
+$normalPrice = $packages[0]['price'] * 2;
 $saving = $normalPrice - $packages[1]['price'];
 $links = array();
+//Link button beda: yang sudah login ke pembayaran, tamu ke register
 foreach($packages as $package){
+    //urlencode supaya nama paket yang ada spasinya aman di URL
     $links[] = isLoggedIn() ? "membership.php?package=" . urlencode($package['name']) : "register.php";
 }
 include "includes/header.php";
 ?>
         <h1 class="member-title">Gabung membership dulu, baru bisa checkout</h1>
-        <p class="subtitle member-subtitle">Daftar, tunggu verifikasi Admin, lalu bayar paketnya. Setelah aktif, kamu bisa memesan.</p>
+        <p class="subtitle member-subtitle">Daftar, tunggu verifikasi Admin, lalu bayar paketnya. Setelah aktif, kamu bisa memesan</p>
         <div class="member-grid">
+            <!--Card paket 3 bulan-->
             <div class="member-card">
                 <div class="member-head member-head-pass">
                     <div class="member-top">
@@ -34,10 +39,12 @@ include "includes/header.php";
                     <a class="btn member-button member-button-light" href="<?= $links[0] ?>">Pilih Paket 3 Bulan</a>
                 </div>
             </div>
+            <!--Card paket 6 bulan, lengkap dengan persen diskon-->
             <div class="member-card member-card-plus">
                 <div class="member-head member-head-plus">
                     <div class="member-top">
                         <span class="member-brand"><span class="member-ring"></span><span class="member-ring member-ring-next"></span>MEMBER PLUS</span>
+                        <!--round membulatkan persen diskon-->
                         <span class="member-badge member-badge-discount">DISKON <?= round($saving / $normalPrice * 100) ?>%</span>
                     </div>
                     <p class="member-name">Hemat Lebih<br>6 Bulan</p>
@@ -56,6 +63,7 @@ include "includes/header.php";
                 </div>
             </div>
         </div>
+<!--Toko yang baru daftar dan belum member diberi pilihan daftar sekarang atau nanti-->
 <?php if(userRole() == "member" && !hasActiveMembership($conn, $_SESSION['user_id'])){ ?>
             <div class="member-choice">
                 <a class="btn btn-primary" href="membership.php">Daftar Member</a>

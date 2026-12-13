@@ -5,16 +5,21 @@ $title = "Distributor - Stok";
 $dashboard = true;
 $error = "";
 $success = "";
+//Update stok dari form kecil di tiap baris. Konsepnya sama dengan PPT sesi 8, yaitu kirim data form pakai GET dan POST
 if($_SERVER['REQUEST_METHOD'] == "POST"){
+    //Ambil ID produk dan stok baru dari form
     $productId = (int) $_POST['product_id'];
     $stock = trim($_POST['stock']);
+    //Stok cuma boleh angka. Dasarnya dari PPT sesi 8: validasi form di PHP
     if(!isOnlyNumbers($stock)){
         $error = "Stok harus berupa angka";
     } else{
+        //supplierFilter ikut dipasang supaya distributor tidak bisa mengubah produk merek lain. Bisa dilihat lagi di PPT sesi 9, materi query UPDATE
         $stmt = mysqli_prepare($conn, "UPDATE products SET stock = ? WHERE product_id = ? AND $supplierFilter");
+        //Pasang stok dan ID ke query
         mysqli_stmt_bind_param($stmt, "ii", $stock, $productId);
         mysqli_stmt_execute($stmt);
-        $success = "Stok diperbarui.";
+        $success = "Stok diperbarui";
     }
 }
 $tabs = array("semua" => "Semua", "aman" => "Aman", "menipis" => "Di bawah MOQ", "habis" => "Habis");
@@ -26,9 +31,11 @@ $search = "";
 if(isset($_GET['q'])){
     $search = trim($_GET['q']);
 }
+//Ambil produk milik distributor saja
 $result = mysqli_query($conn, "SELECT * FROM products WHERE $supplierFilter ORDER BY product_id ASC");
 $count = array("semua" => 0, "aman" => 0, "menipis" => 0, "habis" => 0);
 $rows = array();
+//Tiap produk dikelompokkan: habis (stok 0), menipis (di bawah MOQ), atau aman. Masih ingat percabangan if dan switch di PPT sesi 7? Nah, itu dipakai di sini
 while($product = mysqli_fetch_assoc($result)){
     $group = "aman";
     if($product['stock'] == 0){
@@ -39,14 +46,15 @@ while($product = mysqli_fetch_assoc($result)){
     $product['group'] = $group;
     $count['semua'] = $count['semua'] + 1;
     $count[$group] = $count[$group] + 1;
+    //Tampil kalau cocok dengan tab DAN pencarian
     if(($filter == "semua" || $filter == $group)
         && ($search == "" || stripos($product['brand'] . " " . $product['product_name'], $search) !== false)){
         $rows[] = $product;
     }
 }
 $stockDot = array("aman" => "ok", "menipis" => "low", "habis" => "empty");
+//URL ini dipakai supaya setelah update, filter dan pencarian tidak hilang
 $self = "distributor_stock.php?filter=" . $filter . "&q=" . urlencode($search);
-
 include "includes/header.php";
 ?>
         <div class="stat-row">
@@ -70,13 +78,14 @@ include "includes/header.php";
                 </form>
             </div>
             <div class="table-scroll">
+                <!--Table stok. Cara ini diajarkan di PPT sesi 2 tentang membuat table di HTML-->
                 <table class="dash-table">
                     <thead>
                         <tr><th>Produk</th><th>MOQ</th><th>Keadaan</th><th>Stok</th></tr>
                     </thead>
                     <tbody>
                     <?php if(count($rows) == 0){ ?>
-                        <tr><td colspan="4" class="dash-empty">Tidak ada produk yang cocok.</td></tr>
+                        <tr><td colspan="4" class="dash-empty">Tidak ada produk yang cocok</td></tr>
                     <?php } ?>
                     <?php foreach($rows as $product){ ?>
                         <tr>
@@ -94,6 +103,7 @@ include "includes/header.php";
                             <td><?= $product['moq'] ?> <?= e($product['unit']) ?></td>
                             <td><span class="key key-<?= $stockDot[$product['group']] ?>"><?= $tabs[$product['group']] ?></span></td>
                             <td>
+                                <!--Form update stok per produk-->
                                 <form method="post" action="<?= e($self) ?>" class="stock-form">
                                     <input type="hidden" name="product_id" value="<?= $product['product_id'] ?>">
                                     <input type="text" name="stock" value="<?= $product['stock'] ?>">

@@ -5,13 +5,15 @@ $title = "Membership";
 $error = "";
 $success = "";
 $userId = (int) $_SESSION['user_id'];
+//Cek apakah toko boleh beli paket: tidak ada yang menunggu dan tidak ada yang masih aktif
 $packages = membershipPackages();
-
 $pending = mysqli_num_rows(mysqli_query($conn, "SELECT membership_id FROM memberships WHERE user_id = $userId AND status = 'pending'")) > 0;
 $canBuy = !$pending && !hasActiveMembership($conn, $userId);
-
+//Proses pembelian paket. Bisa dilihat lagi di PPT sesi 8, materi kirim data form pakai GET dan POST
 if($_SERVER['REQUEST_METHOD'] == "POST" && $canBuy){
+    //Belum ada paket yang dipilih
     $choice = null;
+    //Paket yang dikirim dicocokkan dengan daftar resmi, jadi harganya tidak bisa diubah dari luar
     foreach($packages as $package){
         if(isset($_POST['package']) && $_POST['package'] == $package['name']){
             $choice = $package;
@@ -20,56 +22,64 @@ if($_SERVER['REQUEST_METHOD'] == "POST" && $canBuy){
     if($choice == null){
         $error = "Pilih paket membership";
     } else{
+        //Upload bukti transfer
         $proof = saveUpload("proof", "member_" . $userId);
         if($proof == ""){
             $error = "Upload bukti transfer .jpg atau .png (maksimal 2MB)";
         } else{
+            //Simpan pengajuan, statusnya pending. Masih ingat query INSERT di PPT sesi 9? Nah, itu dipakai di sini
             $stmt = mysqli_prepare($conn, "INSERT INTO memberships (user_id, package_name, price, proof) VALUES (?, ?, ?, ?)");
+            //"isis": user_id, nama paket, harga, nama file bukti
             mysqli_stmt_bind_param($stmt, "isis", $userId, $choice['name'], $choice['price'], $proof);
             mysqli_stmt_execute($stmt);
-            $success = "Pembayaran terkirim. Tunggu konfirmasi Admin.";
+            $success = "Pembayaran terkirim. Tunggu konfirmasi Admin";
+            //Mode testing: langsung diaktifkan. Tiap bulan dihitung 30 hari
             if($autoConfirmMembership){
                 $start = date("Y-m-d");
+                //Tanggal berakhir = hari ini + jumlah bulan x 30 hari
                 $end = date("Y-m-d", time() + $choice['months'] * 30 * 24 * 60 * 60);
-                mysqli_query($conn, "UPDATE memberships SET status = 'active', start_date = '$start', end_date = '$end'
-                    WHERE user_id = $userId AND status = 'pending'");
+                mysqli_query($conn, "UPDATE memberships SET status = 'active', start_date = '$start', end_date = '$end' WHERE user_id = $userId AND status = 'pending'");
                 $success = "Membership kamu sudah aktif";
             }
+            //Form beli disembunyikan karena sudah membeli
             $canBuy = false;
         }
     }
 }
+//Ambil semua riwayat membership toko ini. Cara ini diajarkan di PPT sesi 9 tentang mengambil data pakai SELECT
 $history = mysqli_query($conn, "SELECT * FROM memberships WHERE user_id = $userId ORDER BY membership_id DESC");
 $rows = array();
 while($row = mysqli_fetch_assoc($history)){
+    //Simpan semua history ke array
     $rows[] = $row;
 }
-
-// membership yang ditampilkan: yang masih aktif, kalau tidak ada pakai pengajuan terakhir
 $today = date("Y-m-d");
 $current = null;
+//Cari membership yang masih aktif. Kalau tidak ada, pakai pengajuan paling baru. Referensinya PPT sesi 7 bagian perulangan (looping)
 foreach($rows as $row){
     if($current == null && $row['status'] == "active" && $row['end_date'] >= $today){
+        //Ketemu membership yang masih berlaku
         $current = $row;
     }
 }
 if($current == null && count($rows) > 0){
     $current = $rows[0];
 }
-
+//Tentukan status yang ditampilkan. Aktif tapi tanggalnya lewat dianggap berakhir
 $status = "none";
 if($current != null){
     $status = $current['status'];
     if($status == "active" && $current['end_date'] < $today){
+        //Tanggalnya sudah lewat
         $status = "expired";
     }
 }
+//Tulisan dan warna badge untuk tiap status. Code ini sama kayak materi PPT sesi 7 tentang array
 $statusText = array("none" => "Belum punya", "active" => "Aktif", "pending" => "Menunggu konfirmasi",
     "rejected" => "Ditolak", "expired" => "Sudah berakhir");
 $statusClass = array("none" => "badge-yellow", "active" => "badge-green", "pending" => "badge-yellow",
     "rejected" => "badge-red", "expired" => "badge-red");
-
-// paket di kartu kiri: yang sedang dimiliki, atau yang dipilih dari halaman paket
+//Paket yang ditampilkan di card: paket miliknya, atau yang dipilih dari page paket
 $chosen = $packages[0];
 $wanted = isset($_GET['package']) ? $_GET['package'] : "";
 if($status == "active" || $status == "pending"){
@@ -81,23 +91,23 @@ foreach($packages as $package){
     }
 }
 $isPlus = $chosen['months'] == 6;
+//Daftar keuntungan. Paket 6 bulan dapat tambahan 2 poin
 $benefits = array("Bisa checkout produk grosir di TTK", "Pesananmu digabung untuk memenuhi minimum order distributor",
     "Bayar dengan COD, Transfer, atau DP 30%", "Bisa melapor jika barang bermasalah");
 if($isPlus){
     $benefits[] = "Belanja 6 bulan penuh, cukup bayar sekali";
     $benefits[] = "Harga terkunci selama 6 bulan";
 }
-
-// sisa masa aktif
+//Hitung sisa hari dan persentasenya untuk progress bar. Selisih strtotime hasilnya detik, dibagi jadi hari
 $daysLeft = 0;
 $percent = 0;
 if($status == "active"){
     $daysLeft = (int) ((strtotime($current['end_date']) - strtotime($today)) / (24 * 60 * 60));
     $daysTotal = (int) ((strtotime($current['end_date']) - strtotime($current['start_date'])) / (24 * 60 * 60));
+    //Persentase sisa masa aktif
     $percent = (int) ($daysLeft * 100 / max(1, $daysTotal));
 }
-
-// contoh: 2026-12-13 menjadi 13 Desember 2026
+//Format tanggal. Kalau kosong ditampilkan tanda strip
 function shortDate($date){
     if($date == ""){
         return "-";
@@ -108,6 +118,7 @@ $hideTitle = true;
 include "includes/header.php";
 ?>
         <div class="membership-grid">
+            <!--Card paket di sebelah kiri-->
             <div class="member-card<?php if($isPlus){ echo " member-card-plus"; } ?>">
                 <div class="member-head <?= $isPlus ? "member-head-plus" : "member-head-pass" ?>">
                     <div class="member-top">
@@ -127,6 +138,7 @@ include "includes/header.php";
                     <a class="btn member-button member-button-light" href="paket.php">Lihat Semua Paket</a>
                 </div>
             </div>
+            <!--Status membership di sebelah kanan-->
             <div class="membership-status">
                 <div class="membership-status-head">
                     <h2>Status Membership</h2>
@@ -147,14 +159,16 @@ include "includes/header.php";
                 <?php if($status == "active"){ ?>
                     <a class="btn btn-primary detail-button" href="order.php">Mulai Belanja</a>
                 <?php } else if($status == "pending"){ ?>
-                    <p class="membership-note">Bukti transfer sudah terkirim. Tunggu konfirmasi Admin.</p>
+                    <p class="membership-note">Bukti transfer sudah terkirim. Tunggu konfirmasi Admin</p>
                 <?php } ?>
+                <!--Form beli hanya muncul kalau memang boleh beli-->
                 <?php if($canBuy){ ?>
                     <form method="post" action="membership.php" enctype="multipart/form-data">
                         <label for="package">Pilih Paket</label>
                         <?php
                         $packageList = array();
                         foreach($packages as $package){
+                            //Teks pilihan: nama paket dan harganya
                             $packageList[$package['name']] = $package['name'] . " - " . rupiah($package['price']);
                         }
                         dropdownBox("package", $packageList, $chosen['name']);
@@ -166,6 +180,7 @@ include "includes/header.php";
                 <?php } ?>
             </div>
         </div>
+        <!--History ditampilkan kalau sudah lebih dari satu. Materinya ada di PPT sesi 2, pas bahas membuat table di HTML-->
         <?php if(count($rows) > 1){ ?>
             <h2>Riwayat Membership</h2>
             <div class="table-card">

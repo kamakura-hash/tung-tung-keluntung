@@ -5,17 +5,18 @@ $title = "Distributor - Pesanan";
 $dashboard = true;
 $error = "";
 $success = "";
-
+//Dua aksi distributor: Siapkan dan Kirim ke Depo. Code ini sama kayak materi PPT sesi 8 tentang kirim data form pakai GET dan POST
 if($_SERVER['REQUEST_METHOD'] == "POST"){
     $orderId = (int) $_POST['order_id'];
     $action = $_POST['action'];
+    //Ambil pesanannya dulu untuk dicek statusnya
     $order = mysqli_fetch_assoc(mysqli_query($conn, "SELECT * FROM orders WHERE order_id = $orderId"));
+    //Siapkan hanya bisa untuk pesanan yang statusnya Diteruskan
     if($order && $action == "prepare" && $order['status'] == "Diteruskan"){
-        $result = mysqli_query($conn, "SELECT order_items.qty, products.product_id, products.stock, products.weight_kg, products.brand
-            FROM order_items JOIN products ON order_items.product_id = products.product_id
-            WHERE order_items.order_id = $orderId AND order_items.status = 'diteruskan'");
+        $result = mysqli_query($conn, "SELECT order_items.qty, products.product_id, products.stock, products.weight_kg, products.brand FROM order_items JOIN products ON order_items.product_id = products.product_id WHERE order_items.order_id = $orderId AND order_items.status = 'diteruskan'");
         $items = array();
         $weight = 0;
+        //Cek stok tiap barang sekaligus menjumlahkan berat totalnya (qty dikali berat). Materinya ada di PPT sesi 7, pas bahas operator hitung-hitungan
         while($row = mysqli_fetch_assoc($result)){
             if($row['stock'] < $row['qty']){
                 $error = "Stok " . $row['brand'] . " tidak cukup. Perbarui stok dulu";
@@ -23,21 +24,25 @@ if($_SERVER['REQUEST_METHOD'] == "POST"){
             $weight = $weight + $row['qty'] * $row['weight_kg'];
             $items[] = $row;
         }
+        //Kalau semua stok cukup, stok dikurangi lalu status jadi Disiapkan. Ini pakai ilmu dari PPT sesi 9 soal mengubah data pakai UPDATE
         if($error == ""){
             foreach($items as $item){
+                //Sisa stok = stok sekarang dikurangi jumlah pesanan
                 $rest = (int) ($item['stock'] - $item['qty']);
                 $productId = (int) $item['product_id'];
                 mysqli_query($conn, "UPDATE products SET stock = $rest WHERE product_id = $productId");
             }
+            //Status pindah ke Disiapkan. 3PL artinya pakai kurir pihak ketiga
             mysqli_query($conn, "UPDATE orders SET status = 'Disiapkan', shipping = '3PL' WHERE order_id = $orderId");
-            $success = "Barang disiapkan. Berat " . $weight . " kg, kirim ke depo TTK.";
+            $success = "Barang disiapkan. Berat " . $weight . " kg, kirim ke depo TTK";
         }
+    //Kirim ke Depo: status pindah ke Di Depo, selanjutnya urusan Admin dan kurir
     } else if($order && $action == "send" && $order['status'] == "Disiapkan"){
         mysqli_query($conn, "UPDATE orders SET status = 'Di Depo', shipping = '3PL' WHERE order_id = $orderId");
-        $success = "Barang dikirim ke depo TTK. Selanjutnya diambil kurir ekspedisi.";
+        $success = "Barang dikirim ke depo TTK. Selanjutnya diambil kurir ekspedisi";
     }
 }
-// nama status untuk distributor, warna titiknya, dan kelompok tab
+//Nama tampilan, warna, dan tab untuk tiap status. Konsepnya sama dengan PPT sesi 7, yaitu array
 $statusText = array("Diteruskan" => "Perlu disiapkan", "Disiapkan" => "Siap ke depo", "Di Depo" => "Di depo",
     "Dikirim" => "Diantar kurir", "Tiba" => "Tiba di toko", "Diterima" => "Selesai");
 $statusDot = array("Diteruskan" => "todo", "Disiapkan" => "ready", "Di Depo" => "depo",
@@ -52,13 +57,12 @@ $search = "";
 if(isset($_GET['q'])){
     $search = trim($_GET['q']);
 }
-
-$result = mysqli_query($conn, "SELECT orders.*, users.business_name FROM orders JOIN users ON orders.user_id = users.user_id
-    WHERE orders.status != 'Menunggu' AND orders.status != 'Tidak diproses' AND orders.status != 'Dibatalkan' ORDER BY orders.order_id DESC");
+//Pesanan yang belum diteruskan atau sudah batal tidak perlu dilihat distributor. Dasarnya dari PPT sesi 9: JOIN antar table
+$result = mysqli_query($conn, "SELECT orders.*, users.business_name FROM orders JOIN users ON orders.user_id = users.user_id WHERE orders.status != 'Menunggu' AND orders.status != 'Tidak diproses' AND orders.status != 'Dibatalkan' ORDER BY orders.order_id DESC");
 $count = array("semua" => 0, "todo" => 0, "ready" => 0, "depo" => 0, "road" => 0, "done" => 0);
-// pesanan yang menunggu tindakan ditaruh paling atas
 $urgent = array();
 $others = array();
+//Hitung per kelompok, saring sesuai tab dan pencarian. continue melewati status yang tidak dikenal. Bisa dilihat lagi di PPT sesi 7, materi perulangan (looping)
 while($row = mysqli_fetch_assoc($result)){
     if(!isset($statusDot[$row['status']])){
         continue;
@@ -66,8 +70,10 @@ while($row = mysqli_fetch_assoc($result)){
     $group = $statusDot[$row['status']];
     $count['semua'] = $count['semua'] + 1;
     $count[$group] = $count[$group] + 1;
+    //Tampil kalau cocok dengan tab DAN pencarian
     if(($filter == "semua" || $filter == $group)
         && ($search == "" || stripos($row['business_name'] . " #" . $row['order_id'] . " " . $row['address'], $search) !== false)){
+        //Yang masih harus dikerjakan ditaruh paling atas lewat array_merge
         if($group == "todo" || $group == "ready"){
             $urgent[] = $row;
         } else{
@@ -75,15 +81,10 @@ while($row = mysqli_fetch_assoc($result)){
         }
     }
 }
+//Gabungkan dua daftar jadi satu
 $rows = array_merge($urgent, $others);
-
-// barang yang harus disiapkan: dijumlahkan dari semua pesanan yang belum disiapkan
-$needs = mysqli_query($conn, "SELECT products.brand, products.product_name, products.unit, products.stock, SUM(order_items.qty) AS qty
-    FROM order_items JOIN orders ON order_items.order_id = orders.order_id
-    JOIN products ON order_items.product_id = products.product_id
-    WHERE orders.status = 'Diteruskan' AND order_items.status = 'diteruskan'
-    GROUP BY products.product_id, products.brand, products.product_name, products.unit, products.stock ORDER BY qty DESC");
-
+//Total tiap produk yang harus disiapkan. SUM dan GROUP BY menjumlahkan produk yang sama
+$needs = mysqli_query($conn, "SELECT products.brand, products.product_name, products.unit, products.stock, SUM(order_items.qty) AS qty FROM order_items JOIN orders ON order_items.order_id = orders.order_id JOIN products ON order_items.product_id = products.product_id WHERE orders.status = 'Diteruskan' AND order_items.status = 'diteruskan' GROUP BY products.product_id, products.brand, products.product_name, products.unit, products.stock ORDER BY qty DESC");
 include "includes/header.php";
 ?>
         <div class="stat-row">
@@ -93,7 +94,6 @@ include "includes/header.php";
             <div class="stat"><p>Diantar</p><b><?= $count['road'] ?></b><span class="key key-road">ke toko</span></div>
             <div class="stat"><p>Selesai</p><b><?= $count['done'] ?></b><span class="key key-ok">diterima</span></div>
         </div>
-
         <div class="dash-columns">
             <section class="panel">
                 <?php dashTitle("Pesanan masuk", $count['semua']); ?>
@@ -101,6 +101,7 @@ include "includes/header.php";
                     <div class="filter-tabs">
                         <?php foreach($tabs as $key => $label){ ?>
                             <a href="distributor_orders.php?filter=<?= $key ?>"<?php if($filter == $key){ echo ' class="filter-active"'; } ?>><?= $label ?> <span><?= $count[$key] ?></span></a>
+                        <!--Cetak satu tab, lengkap dengan jumlah pesanannya-->
                         <?php } ?>
                     </div>
                     <form method="get" action="distributor_orders.php" class="dash-search">
@@ -110,18 +111,20 @@ include "includes/header.php";
                     </form>
                 </div>
                 <div class="table-scroll">
+                    <!--Table pesanan masuk. Masih ingat membuat table di HTML di PPT sesi 2? Nah, itu dipakai di sini-->
                     <table class="dash-table">
                         <thead>
                             <tr><th>Toko</th><th>Barang</th><th>Status</th><th>Aksi</th></tr>
                         </thead>
                         <tbody>
                         <?php if(count($rows) == 0){ ?>
-                            <tr><td colspan="4" class="dash-empty"><?= $count['semua'] == 0 ? "Belum ada pesanan masuk. Pesanan muncul di sini setelah Admin meneruskannya." : "Tidak ada pesanan yang cocok." ?></td></tr>
+                            <tr><td colspan="4" class="dash-empty"><?= $count['semua'] == 0 ? "Belum ada pesanan masuk. Pesanan muncul di sini setelah Admin meneruskannya" : "Tidak ada pesanan yang cocok" ?></td></tr>
                         <?php } ?>
                         <?php foreach($rows as $order){ ?>
                             <?php
                             $action = "";
                             $label = "";
+                            //Button mengikuti status pesanan
                             if($order['status'] == "Diteruskan"){
                                 $action = "prepare";
                                 $label = "Konfirmasi & Siapkan";
@@ -129,10 +132,10 @@ include "includes/header.php";
                                 $action = "send";
                                 $label = "Kirim ke Depo";
                             }
+                            //Hitung berat pesanan ini, barang yang batal tidak ikut
                             $orderId = (int) $order['order_id'];
-                            $weight = mysqli_fetch_assoc(mysqli_query($conn, "SELECT SUM(order_items.qty * products.weight_kg) AS kg FROM order_items
-                                JOIN products ON order_items.product_id = products.product_id
-                                WHERE order_items.order_id = $orderId AND order_items.status != 'batal'"));
+                            //Berat total satu pesanan, dipakai untuk info pengiriman
+                            $weight = mysqli_fetch_assoc(mysqli_query($conn, "SELECT SUM(order_items.qty * products.weight_kg) AS kg FROM order_items JOIN products ON order_items.product_id = products.product_id WHERE order_items.order_id = $orderId AND order_items.status != 'batal'"));
                             ?>
                             <tr>
                                 <td>
@@ -161,17 +164,18 @@ include "includes/header.php";
                 </div>
                 <p class="panel-foot">Menampilkan <?= count($rows) ?> dari <?= $count['semua'] ?> pesanan</p>
             </section>
-
             <div class="dash-right">
                 <section class="panel">
                     <h2>Harus disiapkan</h2>
                     <?php if(mysqli_num_rows($needs) == 0){ ?>
-                        <p class="panel-foot">Tidak ada barang yang menunggu disiapkan.</p>
+                        <p class="panel-foot">Tidak ada barang yang menunggu disiapkan</p>
                     <?php } ?>
                     <?php while($need = mysqli_fetch_assoc($needs)){ ?>
+                        <!--Barang yang stoknya kurang diberi peringatan-->
                         <div class="need">
                             <div>
                                 <b><?= e($need['brand'] . " " . $need['product_name']) ?></b>
+                                <!--Bandingkan stok dengan kebutuhan-->
                                 <?php if($need['stock'] < $need['qty']){ ?>
                                     <small class="need-short">Stok kurang: <?= $need['stock'] ?> <?= e($need['unit']) ?></small>
                                 <?php } else{ ?>
@@ -182,11 +186,11 @@ include "includes/header.php";
                         </div>
                     <?php } ?>
                 </section>
-
                 <section class="panel panel-note">
                     <h2>Alur pengiriman</h2>
                     <p>Jumlah pesanan di tiap tahap</p>
                     <ol class="ladder">
+                        <!--Class ladder-on dipasang kalau tahap itu ada pesanannya-->
                         <li<?php if($count['todo'] > 0){ echo ' class="ladder-on"'; } ?>><span>Disiapkan gudang</span><b><?= $count['todo'] ?></b></li>
                         <li<?php if($count['ready'] > 0){ echo ' class="ladder-on"'; } ?>><span>Dikirim ke depo</span><b><?= $count['ready'] ?></b></li>
                         <li<?php if($count['depo'] > 0){ echo ' class="ladder-on"'; } ?>><span>Diambil kurir</span><b><?= $count['depo'] ?></b></li>

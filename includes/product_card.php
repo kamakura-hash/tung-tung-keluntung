@@ -29,7 +29,15 @@
                     <?php if($isStaff){ ?>
                         <a class="btn btn-outline product-button" href="produk.php?product_id=<?= $product['product_id'] ?>">Lihat Produk</a>
                     <?php } else if(!isOpenToday($conn, $product['category_id'])){ ?>
-                        <a class="btn btn-outline product-button" href="produk.php?product_id=<?= $product['product_id'] ?>">Dijual <?= categoryDays($conn, $product['category_id']) ?></a>
+                        <?php
+                        $saleDays = categoryDays($conn, $product['category_id']);
+                        $tomorrow = dayName(date("l", time() + 24 * 60 * 60));
+                        ?>
+                        <?php if(strpos($saleDays, $tomorrow) !== false){ ?>
+                            <a class="btn btn-outline product-button product-soon" href="produk.php?product_id=<?= $product['product_id'] ?>">Tersedia Besok</a>
+                        <?php } else{ ?>
+                            <a class="btn btn-outline product-button" href="produk.php?product_id=<?= $product['product_id'] ?>">Dijual <?= $saleDays ?></a>
+                        <?php } ?>
                     <?php } else if(date("H") >= $deadlineHour || $product['stock'] <= 0){ ?>
                         <a class="btn btn-outline product-button" href="produk.php?product_id=<?= $product['product_id'] ?>">Belum bisa dipesan</a>
                     <?php } else{ ?>

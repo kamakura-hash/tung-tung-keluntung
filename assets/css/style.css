@@ -642,6 +642,21 @@ th, td{
     color: #7c2d12;
     font-size: 14px;
 }
+.detail-closed b{
+    display: block;
+    margin-bottom: 4px;
+    font-size: 16px;
+}
+.detail-closed span{
+    display: block;
+    color: #6b625b;
+    font-size: 13px;
+    font-weight: normal;
+    line-height: 1.5;
+}
+#jadwal{
+    scroll-margin-top: 16px;
+}
 .product-min{
     color: #111827;
     font-size: 13px;
@@ -730,13 +745,13 @@ th, td{
 .hero-card{
     position: relative;
     margin: -82px 0 30px 0;
-    padding: 12px 22px;
+    padding: 18px 22px;
     border-radius: 18px;
     background-color: #ffffff;
     box-shadow: 0 10px 28px rgba(17, 24, 39, 0.16);
 }
 .hero-status{
-    margin-bottom: 10px;
+    margin-bottom: 14px;
     color: #166534;
     font-size: 14px;
     font-weight: bold;
@@ -776,8 +791,8 @@ th, td{
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 12px;
-    margin-top: 10px;
-    padding-top: 10px;
+    margin-top: 14px;
+    padding-top: 14px;
     border-top: 1px dashed #d1d5db;
     color: #374151;
     font-size: 13px;
@@ -856,6 +871,7 @@ html{
     gap: 14px;
 }
 .intro-item{
+    min-width: 0;
     padding: 8px 8px 14px;
     border: 1px solid #ececee;
     border-radius: 16px;
@@ -882,50 +898,31 @@ html{
     font-weight: bold;
     line-height: 1.3;
 }
-.intro-art-light{
-    background-color: #fff1e6;
-}
 .intro-art-photo{
     background-color: #261811;
     background-image: url("../img/intro/anggota.png");
     background-size: cover;
     background-position: center bottom;
 }
-.intro-art-orange{
-    background-color: #c94e08;
+/* kartu bergambar: judul di atas, ilustrasi mengisi sisa kotak */
+.intro-art-pic{
+    padding-bottom: 0;
 }
-.intro-card .intro-art-photo .intro-art-title,
-.intro-card .intro-art-orange .intro-art-title{
+.intro-art-pic img{
+    display: block;
+    flex: 1;
+    width: calc(100% + 24px);
+    min-height: 0;
+    margin: 0 -12px;
+    border-radius: 12px;
+    object-fit: cover;
+}
+/* gambar tinggi: tampilkan bagian atasnya, tanda nama ilustrator tetap terlihat */
+.intro-art-pic img.intro-art-top{
+    object-position: center top;
+}
+.intro-card .intro-art-photo .intro-art-title{
     color: #ffffff;
-}
-.intro-mock{
-    padding: 8px 10px;
-    border-radius: 8px;
-    background-color: #ffffff;
-}
-.intro-card .intro-mock p{
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 4px;
-    margin-bottom: 4px;
-    color: #111827;
-    font-size: 11px;
-}
-.intro-tag{
-    color: #b8430f;
-    font-weight: bold;
-}
-.intro-tag-green{
-    color: #166534;
-}
-.intro-ok{
-    color: #166534;
-}
-.intro-bar{
-    height: 6px;
-    border-radius: 6px;
-    background-color: #ff862f;
 }
 .intro-hidden{
     display: none;
@@ -1413,6 +1410,29 @@ html{
 }
 .member-grid{
     margin-bottom: 12px;
+}
+/* kepala kartu setinggi gambarnya (740x320), produknya tidak terpotong */
+.member-grid .member-head{
+    min-height: 158px;
+}
+/* isi kartu dilonggarkan supaya lebih tinggi; judulnya dinaikkan agar tetap muat satu layar */
+.member-grid .member-list{
+    margin-bottom: 10px;
+    padding-top: 12px;
+}
+.member-grid .member-list li{
+    margin-bottom: 7px;
+}
+.member-grid .member-button{
+    padding-top: 14px;
+    padding-bottom: 14px;
+}
+.member-title{
+    margin-top: -12px;
+}
+.member-title + .member-subtitle{
+    margin-top: 0;
+    margin-bottom: 8px;
 }
 /* halaman membership: kartu paket di kiri, status di kanan */
 .membership-grid{
@@ -2957,6 +2977,24 @@ html{
 .dash .dash-table td.dash-empty{
     padding-top: 26px;
     padding-bottom: 26px;
+}
+/* produk yang dijual besok dibuat lebih menonjol dari "Dijual hari ..." */
+.btn-outline.product-soon{
+    border-color: #ff862f;
+    color: #b8430f;
+    font-weight: bold;
+}
+/* judul bagian dengan tautan di ujung kanan, sebaris */
+.section-head{
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 8px;
+}
+.section-head .link-detail{
+    margin: 0;
+    font-size: 14px;
 }
 .dash-link{
     color: #b8430f;

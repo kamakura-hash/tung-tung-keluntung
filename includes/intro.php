@@ -1,7 +1,4 @@
 <?php
-$introProduct = mysqli_fetch_assoc(mysqli_query($conn, "SELECT products.* FROM products
-    JOIN schedules ON products.category_id = schedules.category_id
-    WHERE schedules.day_name = '$today' ORDER BY products.product_id ASC"));
 $introPackages = membershipPackages();
 ?>
         <div class="popup" id="intro">
@@ -18,16 +15,9 @@ $introPackages = membershipPackages();
                     <h2>Mengapa belanja grosir lewat Tung Tung Keluntung?</h2>
                     <div class="intro-grid">
                         <div class="intro-item">
-                            <div class="intro-art intro-art-light">
+                            <div class="intro-art intro-art-pic">
                                 <p class="intro-art-title">Belanja grosir tanpa harus beli partai besar</p>
-                                <?php if($introProduct){ ?>
-                                    <div class="intro-mock">
-                                        <p><b>Jadwal MOQ</b> <span class="intro-tag"><?= dayName($today) ?></span></p>
-                                        <p>Contoh <?= e($introProduct['brand']) ?></p>
-                                        <p><b>Target: <?= $introProduct['moq'] ?> <?= e($introProduct['unit']) ?></b> <span class="intro-ok">Terpenuhi</span></p>
-                                        <div class="intro-bar"></div>
-                                    </div>
-                                <?php } ?>
+                                <img src="assets/img/intro/warung.webp" alt="Ilustrasi warung kelontong oleh L.Jane" class="intro-art-top">
                             </div>
                             <h3>Gabung Pesanan Penuhi MOQ</h3>
                             <p>Pesanan anggota digabung sesuai jadwal kategori harian untuk memenuhi MOQ distributor.</p>
@@ -40,13 +30,9 @@ $introPackages = membershipPackages();
                             <p>Tamu bebas cek harga dan stok. Daftar, verifikasi usaha, lalu aktifkan membership untuk checkout.</p>
                         </div>
                         <div class="intro-item">
-                            <div class="intro-art intro-art-orange">
+                            <div class="intro-art intro-art-pic">
                                 <p class="intro-art-title">Pembayaran fleksibel &amp; kirim terlacak</p>
-                                <div class="intro-mock">
-                                    <p><b>Lacak Kirim</b> <span class="intro-tag intro-tag-green">Multidrop</span></p>
-                                    <p><b>Contoh pesanan &bull; COD</b></p>
-                                    <p>Disiapkan &rarr; <b>Dikirim</b> &rarr; Tiba</p>
-                                </div>
+                                <img src="assets/img/intro/pesan-hp.png" alt="Ilustrasi memesan lewat HP">
                             </div>
                             <h3>COD, Transfer &amp; Kurir</h3>
                             <p>Bayar COD, transfer, atau DP 30%. Diantar kurir ekspedisi dari depo TTK.</p>

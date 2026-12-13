@@ -85,7 +85,40 @@ include "includes/header.php";
                     <?php } ?>
                 </form>
                 <?php if(!isOpenToday($conn, $product['category_id'])){ ?>
-                    <p class="detail-closed">Kategori ini tidak dibuka untuk dipesan sekarang</p>
+                    <?php
+                    // cari hari jual berikutnya, mulai dari besok sampai seminggu ke depan
+                    $saleDays = categoryDays($conn, $product['category_id']);
+                    $nextDate = "";
+                    $daysLeft = 0;
+                    for($i = 1; $i <= 7; $i++){
+                        $time = time() + $i * 24 * 60 * 60;
+                        if(strpos($saleDays, dayName(date("l", $time))) !== false){
+                            $nextDate = dayName(date("l", $time)) . ", " . date("j", $time) . " " . monthName(date("F", $time));
+                            $daysLeft = $i;
+                            break;
+                        }
+                    }
+                    // hari ini hari jualnya, tetapi sudah lewat batas jam pesan
+                    $closedToday = strpos($saleDays, dayName(date("l"))) !== false;
+                    ?>
+                    <div class="detail-closed">
+                        <?php if($nextDate == ""){ ?>
+                            <b>Belum ada jadwal jual</b>
+                        <?php } else{ ?>
+                            <?php if($closedToday){ ?>
+                                <b>Pesanan hari ini sudah ditutup</b>
+                                <span>Dibuka lagi <?= $nextDate ?></span>
+                            <?php } else if($daysLeft == 1){ ?>
+                                <b>Tersedia besok</b>
+                                <span><?= $nextDate ?></span>
+                            <?php } else{ ?>
+                                <b>Tersedia <?= $daysLeft ?> hari lagi</b>
+                                <span><?= $nextDate ?></span>
+                            <?php } ?>
+                            <span>Jam pesan 00.00 - <?= $deadlineHour ?>.00 WIB</span>
+                        <?php } ?>
+                        <a class="link-detail" href="index.php#jadwal">Lihat jadwal minggu ini</a>
+                    </div>
                 <?php } else if(userRole() == "guest"){ ?>
                     <a class="btn btn-primary detail-button" href="register.php">Daftar untuk Memesan</a>
                 <?php } ?>

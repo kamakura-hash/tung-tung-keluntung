@@ -87,7 +87,7 @@ include "includes/header.php";
             </div>
         </div>
 
-        <div class="week-box">
+        <div class="week-box" id="jadwal">
             <div class="week-head">
                 <h2>Jadwal Belanja Minggu Ini</h2>
                 <p class="today-info">
@@ -110,7 +110,10 @@ include "includes/header.php";
                 </a>
             </div>
         </div>
-        <h2 id="produk-hari-ini">Produk Hari Ini</h2>
+        <div class="section-head" id="produk-hari-ini">
+            <h2>Produk Hari Ini</h2>
+            <a class="link-detail" href="katalog.php">Lihat semua produk</a>
+        </div>
         <div class="product-grid">
             <?php while($product = mysqli_fetch_assoc($products)){ ?>
                 <?php include "includes/product_card.php"; ?>

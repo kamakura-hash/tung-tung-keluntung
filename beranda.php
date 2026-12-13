@@ -46,8 +46,8 @@ $slides[] = array("link" => "promo", "url" => "katalog.php", "image" => "banner-
     "discount" => "32%", "date" => "Jumat - Minggu, 18 - 20 Desember 2026", "note" => "Berlaku untuk semua member TTK");
 $slides[] = array("link" => "promo", "url" => "katalog.php?category_id=4", "image" => "banner-segitiga.jpg", "label" => "Promo Spesial Grosir",
     "discount" => "15%", "date" => "18 - 20 Desember 2026", "note" => "Tepung Segitiga Biru Bogasari 1 kg, khusus member TTK");
-//Pop up sambutan cuma untuk tamu yang baru pertama datang (atau kalau URL-nya pakai ?intro). Konsepnya sama dengan PPT sesi 7, yaitu session
-$showIntro = !isLoggedIn() && (!isset($_SESSION['intro_seen']) || isset($_GET['intro']));
+//Pop up sambutan muncul sekali waktu baru masuk beranda (atau kalau URL-nya pakai ?intro). Konsepnya sama dengan PPT sesi 7, yaitu session
+$showIntro = !isset($_SESSION['intro_seen']) || isset($_GET['intro']);
 //Tandai supaya pop up tidak muncul lagi selama session masih ada
 $_SESSION['intro_seen'] = true;
 $packages = membershipPackages();

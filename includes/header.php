@@ -90,10 +90,10 @@ if($activeLink == "paket.php"){
     <!--Judul di tab browser diambil dari variabel $title tiap page-->
     <title>TTK - <?= e($title) ?></title>
     <link rel="icon" type="image/png" href="assets/img/favicon.png">
-    <!--?v=34 supaya browser mengambil CSS yang baru, bukan yang tersimpan di cache-->
-    <link rel="stylesheet" href="assets/css/style.css?v=34">
+    <!--?v=37 supaya browser mengambil CSS yang baru, bukan yang tersimpan di cache-->
+    <link rel="stylesheet" href="assets/css/style.css?v=37">
     <?php if(isset($landing)){ ?>
-    <link rel="stylesheet" href="assets/css/landing.css?v=2">
+    <link rel="stylesheet" href="assets/css/landing.css?v=9">
     <?php } ?>
 </head>
 <body<?php if(isset($landing)){ echo ' id="atas" class="lp-page"'; } ?>>

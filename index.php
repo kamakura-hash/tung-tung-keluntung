@@ -15,8 +15,6 @@ $title = "Tung Tung Keluntung";
 $today = date("l");
 $packages = membershipPackages();
 $isOpen = date("H") < $deadlineHour;
-$showIntro = !isset($_SESSION['intro_seen']) || isset($_GET['intro']);
-$_SESSION['intro_seen'] = true;
 
 // Susun jadwal belanja 7 hari ke depan dimulai dari hari ini
 $week = array();
@@ -91,7 +89,6 @@ include "includes/header.php";
         <section class="lp-hero">
             <div class="lp-wrap lp-hero-inner">
                 <span class="lp-pill<?php if(!$isOpen){ echo " lp-pill-closed"; } ?>">
-                    <i class="lp-dot"></i>
                     <?= $isOpen ? "Pemesanan hari ini dibuka sampai jam " . e($deadlineHour) . ".00 WIB" : "Pemesanan hari ini sudah ditutup, buka lagi jam 00.00 WIB" ?>
                 </span>
                 <h1 class="lp-title">Belanja grosir <span class="lp-chip"><img src="assets/img/kategori/mi-beras.png" alt=""></span> untuk toko kecil, mulai dari 1 dus</h1>
@@ -200,9 +197,6 @@ include "includes/header.php";
                 </div>
                 <div class="lp-bento">
                     <div class="lp-bento-card lp-span-2">
-                        <span class="lp-icon-badge" aria-hidden="true">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path><circle cx="9" cy="7" r="4"></circle><path d="M23 21v-2a4 4 0 0 0-3-3.87"></path><path d="M16 3.13a4 4 0 0 1 0 7.75"></path></svg>
-                        </span>
                         <h3>Gabung Pesanan, Penuhi MOQ</h3>
                         <p>Pesanan anggota digabung otomatis sesuai jadwal kategori harian.</p>
                         <div class="lp-mock">
@@ -213,9 +207,6 @@ include "includes/header.php";
                         <img class="lp-bento-img" src="assets/img/produk/raja-beras.png" alt="Beras Raja Platinum">
                     </div>
                     <div class="lp-bento-card lp-span-2">
-                        <span class="lp-icon-badge" aria-hidden="true">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
-                        </span>
                         <h3>Jadwal Kategori Harian</h3>
                         <p>Tiap hari fokus satu kategori sehingga arus modal kulakan lebih teratur.</p>
                         <div class="lp-mock lp-mock-days">
@@ -226,9 +217,6 @@ include "includes/header.php";
                         <img class="lp-bento-img" src="assets/img/kategori/minyak-goreng.png" alt="Minyak goreng">
                     </div>
                     <div class="lp-bento-card lp-span-2">
-                        <span class="lp-icon-badge" aria-hidden="true">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="5" x2="5" y2="19"></line><circle cx="6.5" cy="6.5" r="2.5"></circle><circle cx="17.5" cy="17.5" r="2.5"></circle></svg>
-                        </span>
                         <h3>Diskon Paketan Bertingkat</h3>
                         <p>Potongan harga grosir otomatis dihitung saat jumlah dus bertambah.</p>
                         <div class="lp-mock lp-mock-tiers">
@@ -238,9 +226,6 @@ include "includes/header.php";
                         <img class="lp-bento-img" src="assets/img/produk/beng-beng.png" alt="Beng-Beng">
                     </div>
                     <div class="lp-bento-card lp-span-3">
-                        <span class="lp-icon-badge" aria-hidden="true">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"></rect><line x1="1" y1="10" x2="23" y2="10"></line></svg>
-                        </span>
                         <h3>Skema Pembayaran Fleksibel</h3>
                         <p>Sesuaikan metode bayar dengan perputaran kas harian usahamu.</p>
                         <div class="lp-pay">
@@ -251,10 +236,7 @@ include "includes/header.php";
                         <p class="lp-note">Catatan: Opsi DP 30% tidak berlaku untuk kategori Mi Instan &amp; Beras serta Minyak Goreng &amp; Air Minum.</p>
                     </div>
                     <div class="lp-bento-card lp-bento-wide lp-span-3">
-                        <span class="lp-icon-badge" aria-hidden="true">
-                            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="3" width="15" height="13"></rect><polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon><circle cx="5.5" cy="18.5" r="2.5"></circle><circle cx="18.5" cy="18.5" r="2.5"></circle></svg>
-                        </span>
-                        <h3> Konsolidasi &amp; Kirim via Depo TTK</h3>
+                        <h3>Konsolidasi &amp; Kirim via Depo TTK</h3>
                         <p>Distributor memasok ke depo TTK, lalu kurir ekspedisi mengantar rute multidrop ke toko-toko anggota di Jabodetabek.</p>
                         <span class="lp-depot"><?= e($depot) ?></span>
                         <div class="lp-stack">
@@ -423,6 +405,5 @@ include "includes/header.php";
             </div>
         </section>
 
-<?php if($showIntro){ include "includes/intro.php"; } ?>
         <script src="assets/js/landing.js?v=2"></script>
 <?php include "includes/footer.php"; ?>

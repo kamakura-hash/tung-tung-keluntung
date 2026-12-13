@@ -2,7 +2,7 @@
 //Harga paket diambil dari fungsi yang sama dengan page membership, jadi selalu cocok
 $introPackages = membershipPackages();
 ?>
-        <!--Pop up sambutan untuk tamu, terdiri dari 2 halaman yang bisa digeser-->
+        <!--Pop up sambutan saat masuk beranda, terdiri dari 2 halaman yang bisa digeser-->
         <div class="popup" id="intro">
             <div class="intro-card">
                 <!--Logo, button panah untuk pindah halaman, dan button tutup. Referensinya PPT sesi 6 bagian event di JavaScript-->

@@ -97,19 +97,7 @@ include "includes/header.php";
                 <input type="password" id="confirm_password" name="confirm_password">
                 <?php showError($errors, "confirm"); ?>
                 <label for="business_type">Tipe Usaha</label>
-                <input type="hidden" id="business_type" name="business_type" value="<?= e($businessType) ?>">
-                <div class="dropdown">
-                    <button type="button" class="dropdown-button" onclick="toggleDropdown()">
-                        <span id="dropdownText"><?= $types[$businessType] ?></span>
-                        <span>&#9662;</span>
-                    </button>
-                    <div class="dropdown-menu" id="dropdownMenu">
-                        <?php foreach($types as $value => $label){ ?>
-                            <button type="button" onclick="chooseType('<?= $value ?>', '<?= $label ?>')"><?= $label ?></button>
-                        <?php } ?>
-                    </div>
-                </div>
-                <script src="assets/js/dropdown.js"></script>
+                <?php dropdownBox("business_type", $types, $businessType); ?>
                 <label for="business_name">Nama Usaha</label>
                 <input type="text" id="business_name" name="business_name" value="<?= e($businessName) ?>">
                 <?php showError($errors, "business_name"); ?>

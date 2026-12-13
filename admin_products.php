@@ -6,7 +6,7 @@ $error = "";
 $success = "";
 $editId = "";
 $form = array("category_id" => "", "product_name" => "", "brand" => "", "price" => "", "unit" => "",
-    "weight_kg" => "", "moq" => "", "stock" => "");
+    "weight_kg" => "", "moq" => "", "stock" => "", "pack_content" => "");
 
 if(isset($_GET['delete'])){
     $id = (int) $_GET['delete'];
@@ -39,16 +39,16 @@ if($_SERVER['REQUEST_METHOD'] == "POST"){
     } else if(!isDecimalNumber($form['weight_kg'])){
         $error = "Berat harus berupa angka";
     } else if($editId == ""){
-        $stmt = mysqli_prepare($conn, "INSERT INTO products (category_id, product_name, brand, price, unit, weight_kg, moq, stock) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
-        mysqli_stmt_bind_param($stmt, "ississii", $form['category_id'], $form['product_name'], $form['brand'], $form['price'],
-            $form['unit'], $form['weight_kg'], $form['moq'], $form['stock']);
+        $stmt = mysqli_prepare($conn, "INSERT INTO products (category_id, product_name, brand, price, unit, weight_kg, moq, stock, pack_content) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)");
+        mysqli_stmt_bind_param($stmt, "ississiis", $form['category_id'], $form['product_name'], $form['brand'], $form['price'],
+            $form['unit'], $form['weight_kg'], $form['moq'], $form['stock'], $form['pack_content']);
         mysqli_stmt_execute($stmt);
         $success = "Produk ditambahkan.";
     } else{
         $id = (int) $editId;
-        $stmt = mysqli_prepare($conn, "UPDATE products SET category_id = ?, product_name = ?, brand = ?, price = ?, unit = ?, weight_kg = ?, moq = ?, stock = ? WHERE product_id = ?");
-        mysqli_stmt_bind_param($stmt, "ississiii", $form['category_id'], $form['product_name'], $form['brand'], $form['price'],
-            $form['unit'], $form['weight_kg'], $form['moq'], $form['stock'], $id);
+        $stmt = mysqli_prepare($conn, "UPDATE products SET category_id = ?, product_name = ?, brand = ?, price = ?, unit = ?, weight_kg = ?, moq = ?, stock = ?, pack_content = ? WHERE product_id = ?");
+        mysqli_stmt_bind_param($stmt, "ississiisi", $form['category_id'], $form['product_name'], $form['brand'], $form['price'],
+            $form['unit'], $form['weight_kg'], $form['moq'], $form['stock'], $form['pack_content'], $id);
         mysqli_stmt_execute($stmt);
         $success = "Produk diperbarui.";
     }
@@ -63,21 +63,21 @@ $categories = mysqli_query($conn, "SELECT * FROM categories ORDER BY category_na
 $products = mysqli_query($conn, "SELECT products.*, categories.category_name FROM products
     JOIN categories ON products.category_id = categories.category_id ORDER BY products.product_id ASC");
 $fields = array("product_name" => "Nama Produk", "brand" => "Merek", "price" => "Harga", "unit" => "Satuan",
-    "weight_kg" => "Berat (kg)", "moq" => "MOQ", "stock" => "Stok");
+    "weight_kg" => "Berat (kg)", "moq" => "MOQ", "stock" => "Stok",
+    "pack_content" => "Isi per Satuan (contoh: 40 bungkus)");
 include "includes/header.php";
 ?>
         <div class="card">
             <form method="post" action="admin_products.php">
                 <input type="hidden" name="product_id" value="<?= e($editId) ?>">
                 <label for="category_id">Kategori</label>
-                <select id="category_id" name="category_id">
-                    <?php while($category = mysqli_fetch_assoc($categories)){ ?>
-                        <option value="<?= $category['category_id'] ?>"
-                            <?php if($form['category_id'] == $category['category_id']){ echo "selected"; } ?>>
-                            <?= e($category['category_name']) ?>
-                        </option>
-                    <?php } ?>
-                </select>
+                <?php
+                $categoryList = array();
+                while($category = mysqli_fetch_assoc($categories)){
+                    $categoryList[$category['category_id']] = $category['category_name'];
+                }
+                dropdownBox("category_id", $categoryList, $form['category_id']);
+                ?>
                 <?php foreach($fields as $key => $label){ ?>
                     <label for="<?= $key ?>"><?= $label ?></label>
                     <input type="text" id="<?= $key ?>" name="<?= $key ?>" value="<?= e($form[$key]) ?>">

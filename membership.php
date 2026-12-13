@@ -151,11 +151,13 @@ include "includes/header.php";
                 <?php if($canBuy){ ?>
                     <form method="post" action="membership.php" enctype="multipart/form-data">
                         <label for="package">Pilih Paket</label>
-                        <select id="package" name="package">
-                            <?php foreach($packages as $package){ ?>
-                                <option value="<?= $package['name'] ?>"<?php if($chosen['name'] == $package['name']){ echo " selected"; } ?>><?= $package['name'] ?> - <?= rupiah($package['price']) ?></option>
-                            <?php } ?>
-                        </select>
+                        <?php
+                        $packageList = array();
+                        foreach($packages as $package){
+                            $packageList[$package['name']] = $package['name'] . " - " . rupiah($package['price']);
+                        }
+                        dropdownBox("package", $packageList, $chosen['name']);
+                        ?>
                         <label for="proof">Upload Bukti Transfer (.jpg / .png)</label>
                         <input type="file" id="proof" name="proof">
                         <button type="submit" class="btn btn-primary detail-button">Bayar Membership</button>

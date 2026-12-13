@@ -50,12 +50,16 @@ if($_SERVER['REQUEST_METHOD'] == "POST" && isset($_POST['item_id'])){
 $orders = mysqli_query($conn, "SELECT * FROM orders WHERE user_id = $userId ORDER BY order_id DESC");
 include "includes/header.php";
 ?>
+        <?php if(mysqli_num_rows($orders) == 0){ ?>
+            <div class="card empty-orders">
+                <img src="assets/img/kosong-pesanan.png" alt="">
+                <h2>Belum ada pesanan</h2>
+                <p>Setelah kamu memesan, status pembayaran dan pengiriman pesananmu muncul di sini.</p>
+            </div>
+        <?php } else{ ?>
         <div class="table-card">
             <table>
                 <tr><th>No</th><th>Tanggal</th><th>Barang</th><th>Total</th><th>Pembayaran</th><th>Status</th><th>Aksi</th></tr>
-                <?php if(mysqli_num_rows($orders) == 0){ ?>
-                    <tr><td colspan="7">Belum ada pesanan.</td></tr>
-                <?php } ?>
                 <?php while($order = mysqli_fetch_assoc($orders)){ ?>
                     <?php
                     $orderId = $order['order_id'];
@@ -89,6 +93,7 @@ include "includes/header.php";
                 <?php } ?>
             </table>
         </div>
+        <?php } ?>
 
         <?php if(isset($_GET['report'])){ ?>
             <?php
@@ -102,17 +107,15 @@ include "includes/header.php";
                 <h3>Lapor Masalah Pesanan #<?= $reportId ?></h3>
                 <form method="post" action="dashboard.php?report=<?= $reportId ?>">
                     <label for="item_id">Barang</label>
-                    <select id="item_id" name="item_id">
-                        <?php while($item = mysqli_fetch_assoc($items)){ ?>
-                            <option value="<?= $item['item_id'] ?>"><?= e($item['brand'] . " " . $item['product_name']) ?></option>
-                        <?php } ?>
-                    </select>
+                    <?php
+                    $itemList = array();
+                    while($item = mysqli_fetch_assoc($items)){
+                        $itemList[$item['item_id']] = $item['brand'] . " " . $item['product_name'];
+                    }
+                    dropdownBox("item_id", $itemList);
+                    ?>
                     <label for="complaint_type">Jenis Masalah</label>
-                    <select id="complaint_type" name="complaint_type">
-                        <option value="Kurang">Kurang</option>
-                        <option value="Rusak">Rusak</option>
-                        <option value="Tidak sesuai">Tidak sesuai</option>
-                    </select>
+                    <?php dropdownBox("complaint_type", array("Kurang" => "Kurang", "Rusak" => "Rusak", "Tidak sesuai" => "Tidak sesuai")); ?>
                     <label for="qty">Jumlah Bermasalah</label>
                     <input type="number" id="qty" name="qty" min="1">
                     <label for="description">Keterangan</label>

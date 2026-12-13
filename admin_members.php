@@ -54,10 +54,7 @@ include "includes/header.php";
                         <td>
                             <form method="post" action="admin_members.php">
                                 <input type="hidden" name="user_id" value="<?= $user['user_id'] ?>">
-                                <select name="status">
-                                    <option value="verified">verified</option>
-                                    <option value="rejected" <?php if($user['status'] == "rejected"){ echo "selected"; } ?>>rejected</option>
-                                </select>
+                                <?php dropdownBox("status", array("verified" => "verified", "rejected" => "rejected"), $user['status']); ?>
                                 <button type="submit" class="btn btn-primary btn-sm">Save</button>
                             </form>
                         </td>
@@ -85,10 +82,7 @@ include "includes/header.php";
                             <?php if($row['status'] == "pending"){ ?>
                                 <form method="post" action="admin_members.php">
                                     <input type="hidden" name="membership_id" value="<?= $row['membership_id'] ?>">
-                                    <select name="status">
-                                        <option value="active">active</option>
-                                        <option value="rejected">rejected</option>
-                                    </select>
+                                    <?php dropdownBox("status", array("active" => "active", "rejected" => "rejected")); ?>
                                     <button type="submit" class="btn btn-primary btn-sm">Save</button>
                                 </form>
                             <?php } ?>

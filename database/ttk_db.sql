@@ -51,6 +51,7 @@ CREATE TABLE products (
     price INT NOT NULL,
     unit VARCHAR(20) NOT NULL,
     weight_kg DECIMAL(6,2) NOT NULL,
+    pack_content VARCHAR(50),
     moq INT NOT NULL,
     stock INT NOT NULL DEFAULT 0,
     image VARCHAR(100) NOT NULL DEFAULT '',
@@ -155,9 +156,51 @@ INSERT INTO products (category_id, product_name, brand, price, unit, weight_kg, 
 -- beras dan minuman kemasan
 INSERT INTO products (category_id, product_name, brand, price, unit, weight_kg, moq, stock, image) VALUES
 (2, 'Platinum Beras Premium 5kg', 'Raja', 78000, 'sak', 5, 20, 200, 'raja-beras.png'),
+(2, 'Beras Premium 5kg', 'Maknyuss', 75000, 'sak', 5, 20, 200, 'maknyuss-beras.png'),
+(2, 'Beras Premium 5kg', 'Sania', 76000, 'sak', 5, 20, 200, 'sania-beras.png'),
+(7, 'Sabun Cuci Piring Lemon', 'Mama Lemon', 132000, 'dus', 9, 8, 100, 'mama-lemon.png'),
+(7, 'Sabun Batang Intense Cool', 'Dettol', 288000, 'dus', 8, 8, 100, 'dettol-cool.png'),
+(7, 'Sabun Batang Total Merah', 'Lifebuoy', 216000, 'dus', 8, 8, 100, 'lifebuoy-merah.png'),
+(7, 'Sabun Batang Mild Care', 'Lifebuoy', 216000, 'dus', 8, 8, 100, 'lifebuoy-mild.png'),
+(6, 'Tisu Wajah Gantung 1000 Ply', 'Paseo', 240000, 'dus', 8, 5, 80, 'paseo-wajah.png'),
 (4, 'Teh Pucuk Harum Botol', 'Mayora', 65000, 'dus', 9, 10, 150, 'teh-pucuk.png');
 
 -- air minum
 INSERT INTO products (category_id, product_name, brand, price, unit, weight_kg, moq, stock, image) VALUES
 (1, 'Air Mineral Galon 5L', 'Le Minerale', 80000, 'dus', 20, 10, 100, 'leminerale-galon.png'),
 (1, 'Air Mineral Botol 600ml', 'Le Minerale', 48000, 'dus', 15, 20, 150, 'leminerale-botol.png');
+
+-- foto produk yang ditambahkan belakangan
+UPDATE products SET image = 'sania-minyak.png' WHERE brand = 'Sania' AND product_name = 'Minyak Goreng 2L';
+UPDATE products SET image = 'bimoli-minyak.png' WHERE brand = 'Bimoli' AND product_name = 'Minyak Goreng 2L';
+UPDATE products SET image = 'gulaku-gula.png' WHERE brand = 'Gulaku' AND product_name = 'Gula Pasir 1kg';
+
+-- isi per dus / sak / pak
+UPDATE products SET pack_content = '6 botol x 2 L' WHERE brand = 'Bimoli' AND product_name = 'Minyak Goreng 2L';
+UPDATE products SET pack_content = '6 pouch x 2 L' WHERE brand = 'Sania' AND product_name = 'Minyak Goreng 2L';
+UPDATE products SET pack_content = '4 galon x 5 L' WHERE brand = 'Le Minerale' AND product_name = 'Air Mineral Galon 5L';
+UPDATE products SET pack_content = '24 botol x 600 ml' WHERE brand = 'Le Minerale' AND product_name = 'Air Mineral Botol 600ml';
+UPDATE products SET pack_content = '40 bungkus' WHERE brand = 'Indomie' AND product_name = 'Mi Goreng';
+UPDATE products SET pack_content = '24 cup' WHERE brand = 'Pop Mie' AND product_name = 'Mi Cup Ayam Bawang';
+UPDATE products SET pack_content = '40 bungkus' WHERE brand = 'Mie Sedaap' AND product_name = 'Mi Goreng';
+UPDATE products SET pack_content = '40 bungkus' WHERE brand = 'Indomie' AND product_name = 'Mi Instan Ayam Bawang';
+UPDATE products SET pack_content = '40 bungkus' WHERE brand = 'Mie Sedaap' AND product_name = 'Mi Goreng Korean Spicy Chicken';
+UPDATE products SET pack_content = '1 karung 5 kg' WHERE brand = 'Raja' AND product_name = 'Platinum Beras Premium 5kg';
+UPDATE products SET pack_content = '1 karung 5 kg' WHERE brand = 'Maknyuss' AND product_name = 'Beras Premium 5kg';
+UPDATE products SET pack_content = '1 karung 5 kg' WHERE brand = 'Sania' AND product_name = 'Beras Premium 5kg';
+UPDATE products SET pack_content = '12 bungkus x 1 kg' WHERE brand = 'Gulaku' AND product_name = 'Gula Pasir 1kg';
+UPDATE products SET pack_content = '20 bungkus x 500 g' WHERE brand = 'Cap Kapal' AND product_name = 'Garam Beryodium 500g';
+UPDATE products SET pack_content = '12 bungkus x 1 kg' WHERE brand = 'Segitiga Biru' AND product_name = 'Tepung Terigu 1kg';
+UPDATE products SET pack_content = '24 botol' WHERE brand = 'Mayora' AND product_name = 'Teh Pucuk Harum Botol';
+UPDATE products SET pack_content = '10 sachet' WHERE brand = 'Desaku' AND product_name = 'Marinasi Ayam, Ikan & Tempe';
+UPDATE products SET pack_content = '12 sachet' WHERE brand = 'Desaku' AND product_name = 'Bawang Putih Bubuk';
+UPDATE products SET pack_content = '12 sachet' WHERE brand = 'Ladaku' AND product_name = 'Merica Bubuk';
+UPDATE products SET pack_content = '24 rol' WHERE brand = 'Paseo' AND product_name = 'Tisu Dapur Calorie Absorb';
+UPDATE products SET pack_content = '12 bungkus x 285 g' WHERE brand = 'Beng-Beng' AND product_name = 'Share It 285g';
+UPDATE products SET pack_content = '24 pak' WHERE brand = 'Paseo' AND product_name = 'Tisu Wajah Gantung 1000 Ply';
+UPDATE products SET pack_content = '12 bungkus' WHERE brand = 'Rinso' AND product_name = 'Deterjen Bubuk Japanese Peach';
+UPDATE products SET pack_content = '24 pouch' WHERE brand = 'Nuvo' AND product_name = 'Sabun Mandi Cair Family';
+UPDATE products SET pack_content = '12 pouch' WHERE brand = 'Mama Lemon' AND product_name = 'Sabun Cuci Piring Lemon';
+UPDATE products SET pack_content = '72 batang' WHERE brand = 'Dettol' AND product_name = 'Sabun Batang Intense Cool';
+UPDATE products SET pack_content = '72 batang' WHERE brand = 'Lifebuoy' AND product_name = 'Sabun Batang Total Merah';
+UPDATE products SET pack_content = '72 batang' WHERE brand = 'Lifebuoy' AND product_name = 'Sabun Batang Mild Care';

@@ -42,15 +42,14 @@ include "includes/header.php";
                             <?php if($row['status'] != "Selesai"){ ?>
                                 <form method="post" action="distributor_reports.php">
                                     <input type="hidden" name="complaint_id" value="<?= $row['complaint_id'] ?>">
-                                    <select name="resolution">
-                                        <?php foreach($resolutions as $item){ ?>
-                                            <option value="<?= $item ?>"><?= $item ?></option>
-                                        <?php } ?>
-                                    </select>
-                                    <select name="status">
-                                        <option value="Diproses">Diproses</option>
-                                        <option value="Selesai">Selesai</option>
-                                    </select>
+                                    <?php
+                                    $resolutionList = array();
+                                    foreach($resolutions as $item){
+                                        $resolutionList[$item] = $item;
+                                    }
+                                    dropdownBox("resolution", $resolutionList);
+                                    ?>
+                                    <?php dropdownBox("status", array("Diproses" => "Diproses", "Selesai" => "Selesai")); ?>
                                     <button type="submit" class="btn btn-primary btn-sm">Save</button>
                                 </form>
                             <?php } ?>

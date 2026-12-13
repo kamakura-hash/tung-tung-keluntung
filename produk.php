@@ -39,7 +39,12 @@ include "includes/header.php";
                 <?php if(!isOpenToday($conn, $product['category_id'])){ ?>
                     <p class="detail-closed">Kategori ini tidak dibuka untuk dipesan sekarang</p>
                 <?php } else if(userRole() == "member"){ ?>
-                    <a class="btn btn-primary detail-button" href="order.php">Pesan</a>
+                    <form method="post" action="cart.php">
+                        <input type="hidden" name="product_id" value="<?= $product['product_id'] ?>">
+                        <input type="hidden" name="category_id" value="<?= $product['category_id'] ?>">
+                        <input type="hidden" name="from" value="order.php">
+                        <button type="submit" class="btn btn-primary detail-button">Pesan</button>
+                    </form>
                 <?php } else if(userRole() == "guest"){ ?>
                     <a class="btn btn-primary detail-button" href="register.php">Daftar untuk Memesan</a>
                 <?php } ?>

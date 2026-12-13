@@ -44,10 +44,7 @@ include "includes/header.php";
                             <?php if($payment['status'] == "pending"){ ?>
                                 <form method="post" action="admin_payments.php">
                                     <input type="hidden" name="payment_id" value="<?= $payment['payment_id'] ?>">
-                                    <select name="status">
-                                        <option value="approved">approved</option>
-                                        <option value="rejected">rejected</option>
-                                    </select>
+                                    <?php dropdownBox("status", array("approved" => "approved", "rejected" => "rejected")); ?>
                                     <button type="submit" class="btn btn-primary btn-sm">Save</button>
                                 </form>
                             <?php } ?>

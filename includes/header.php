@@ -21,7 +21,7 @@ if(userRole() == "admin"){
     $menu = array("Anggota" => "admin_members.php", "Produk" => "admin_products.php", "Pesanan" => "admin_orders.php",
         "Pembayaran" => "admin_payments.php", "Rekap" => "admin_report.php");
 } else if(userRole() == "member"){
-    $orderLabel = "Pesan";
+    $orderLabel = "Keranjang";
     if(isset($_SESSION['cart'])){
         $orderLabel = "Keranjang (" . count($_SESSION['cart']) . ")";
     }

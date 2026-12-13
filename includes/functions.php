@@ -120,6 +120,35 @@ function isOpenToday($conn, $categoryId){
     $result = mysqli_query($conn, "SELECT schedule_id FROM schedules WHERE category_id = $categoryId AND day_name = '$today'");
     return mysqli_num_rows($result) > 0 && date("H") < $deadlineHour;
 }
+// dropdown buatan sendiri supaya tampilannya sama di semua halaman.
+// $options berbentuk array("nilai" => "tulisan"); nilai terpilih dikirim lewat input hidden bernama $name
+function dropdownBox($name, $options, $selected = ""){
+    global $dropdownCount;
+    $dropdownCount = $dropdownCount + 1;
+    $box = "pilih" . $dropdownCount;
+    $found = false;
+    foreach($options as $value => $label){
+        if("" . $value == "" . $selected){
+            $found = true;
+        }
+    }
+    if(!$found){
+        foreach($options as $value => $label){
+            $selected = $value;
+            break;
+        }
+    }
+    echo '<div class="select-box">';
+    echo '<input type="hidden" id="' . $box . 'Value" name="' . $name . '" value="' . e($selected) . '">';
+    echo '<button type="button" class="select-button" id="' . $name . '" onclick="toggleDropdown(\'' . $box . '\')">';
+    echo '<span id="' . $box . 'Text">' . (isset($options[$selected]) ? e($options[$selected]) : "") . '</span><span>&#9662;</span></button>';
+    echo '<div class="select-menu" id="' . $box . 'Menu">';
+    foreach($options as $value => $label){
+        $class = "" . $value == "" . $selected ? ' class="select-active"' : '';
+        echo '<button type="button"' . $class . ' value="' . e($value) . '" onclick="chooseDropdown(\'' . $box . '\', this)">' . e($label) . '</button>';
+    }
+    echo '</div></div>';
+}
 function membershipPackages(){
     return array(
         array("name" => "3 Bulan", "months" => 3, "price" => 99900),

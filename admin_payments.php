@@ -59,7 +59,10 @@ include "includes/header.php";
             </div>
             <div class="table-scroll">
                 <table class="dash-table">
-                    <tr><th>Toko</th><th>Total pesanan</th><th>Ditransfer</th><th>Bukti</th><th>Status</th><th>Aksi</th></tr>
+                    <thead>
+                        <tr><th>Toko</th><th>Total pesanan</th><th>Ditransfer</th><th>Bukti</th><th>Status</th><th>Aksi</th></tr>
+                    </thead>
+                    <tbody>
                     <?php if(count($rows) == 0){ ?>
                         <tr><td colspan="6" class="dash-empty">Belum ada pembayaran di bagian ini.</td></tr>
                     <?php } ?>
@@ -88,6 +91,7 @@ include "includes/header.php";
                             </td>
                         </tr>
                     <?php } ?>
+                    </tbody>
                 </table>
             </div>
         </section>

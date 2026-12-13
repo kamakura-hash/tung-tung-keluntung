@@ -1,4 +1,6 @@
 <?php
+// panjang password paling sedikit, dipakai saat daftar
+define("MIN_PASSWORD", 8);
 // pemesanan dibuka jam 00.00 dan ditutup (close order) jam 15.00 setiap hari
 $deadlineHour = 15;
 // depo TTK: barang distributor singgah di sini sebelum diantar kurir. Ganti dengan alamat depo yang sebenarnya
@@ -82,9 +84,9 @@ function rupiah($number){
     $result = "";
     $count = 0;
     for($i = $end - 1; $i >= 0; $i--){
-        if($count == 3){
+        // titik pemisah setiap tiga angka
+        if($count > 0 && $count % 3 === 0){
             $result = "." . $result;
-            $count = 0;
         }
         $result = $text[$i] . $result;
         $count = $count + 1;
@@ -150,6 +152,41 @@ function dropdownBox($name, $options, $selected = ""){
         echo '<button type="button"' . $class . ' value="' . e($value) . '" onclick="chooseDropdown(\'' . $box . '\', this)">' . e($label) . '</button>';
     }
     echo '</div></div>';
+}
+// dropdown kategori: tampilannya sama dengan dropdown lain, isinya select dengan optgroup
+function categorySelect($rows, $selected, $allLabel = ""){
+    $categories = array();
+    while($row = mysqli_fetch_assoc($rows)){
+        $categories[$row['category_id']] = $row['category_name'];
+    }
+    // harus selalu ada yang terpilih, supaya nilainya ikut terkirim
+    if(!isset($categories[$selected])){
+        $selected = "";
+        if($allLabel == ""){
+            foreach($categories as $value => $label){
+                $selected = $value;
+                break;
+            }
+        }
+    }
+    $text = isset($categories[$selected]) ? $categories[$selected] : $allLabel;
+    $size = count($categories) + 1;
+    echo '<div class="select-box">';
+    echo '<button type="button" class="select-button" id="category_id" onclick="toggleDropdown(\'kategori\')">';
+    echo '<span id="kategoriText">' . e($text) . '</span><span>&#9662;</span></button>';
+    echo '<div class="select-menu" id="kategoriMenu">';
+    if($allLabel != ""){
+        $size = $size + 1;
+    }
+    echo '<select class="select-list" name="category_id" size="' . $size . '" aria-label="Kategori" onchange="chooseCategory(this)">';
+    if($allLabel != ""){
+        echo '<option value=""' . ($selected == "" ? " selected" : "") . '>' . e($allLabel) . '</option>';
+    }
+    echo '<optgroup label="Kategori Produk">';
+    foreach($categories as $value => $label){
+        echo '<option value="' . $value . '"' . ($value == $selected ? " selected" : "") . '>' . e($label) . '</option>';
+    }
+    echo '</optgroup></select></div></div>';
 }
 // progres gabungan hari ini, dihitung sama seperti saat Admin memproses pesanan
 function groupProgress($conn, $productId){

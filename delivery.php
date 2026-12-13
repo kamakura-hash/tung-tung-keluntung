@@ -46,7 +46,10 @@ include "includes/header.php";
                     <?php dashTitle("Rute multidrop", count($drops) . " titik"); ?>
                     <div class="table-scroll">
                         <table class="dash-table">
-                            <tr><th>Titik</th><th>Toko</th><th>Barang</th><th>Aksi</th></tr>
+                            <thead>
+                                <tr><th>Titik</th><th>Toko</th><th>Barang</th><th>Aksi</th></tr>
+                            </thead>
+                            <tbody>
                             <?php if(count($drops) == 0){ ?>
                                 <tr><td colspan="4" class="dash-empty">Belum ada barang yang sedang diantar.</td></tr>
                             <?php } ?>
@@ -69,6 +72,7 @@ include "includes/header.php";
                                     </td>
                                 </tr>
                             <?php } ?>
+                            </tbody>
                         </table>
                     </div>
                 </section>
@@ -76,7 +80,10 @@ include "includes/header.php";
                     <h2>Sudah diantar <span><?= $doneCount ?></span></h2>
                     <div class="table-scroll">
                         <table class="dash-table">
-                            <tr><th>Toko</th><th>Alamat</th><th>Status</th></tr>
+                            <thead>
+                                <tr><th>Toko</th><th>Alamat</th><th>Status</th></tr>
+                            </thead>
+                            <tbody>
                             <?php if($doneCount == 0){ ?>
                                 <tr><td colspan="3" class="dash-empty">Belum ada.</td></tr>
                             <?php } ?>
@@ -87,6 +94,7 @@ include "includes/header.php";
                                     <td><span class="key key-<?= $order['status'] == "Diterima" ? "ok" : "road" ?>"><?= e($order['status']) ?></span></td>
                                 </tr>
                             <?php } ?>
+                            </tbody>
                         </table>
                     </div>
                 </section>

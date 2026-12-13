@@ -59,7 +59,10 @@ include "includes/header.php";
             </div>
             <div class="table-scroll report-table">
                 <table class="dash-table">
-                    <tr><th>Barang</th><th>Masalah</th><th>Penanganan</th><th>Status</th><th>Aksi</th></tr>
+                    <thead>
+                        <tr><th>Barang</th><th>Masalah</th><th>Penanganan</th><th>Status</th><th>Aksi</th></tr>
+                    </thead>
+                    <tbody>
                     <?php if(count($rows) == 0){ ?>
                         <tr><td colspan="5" class="dash-empty">Belum ada laporan.</td></tr>
                     <?php } ?>
@@ -91,6 +94,7 @@ include "includes/header.php";
                             </td>
                         </tr>
                     <?php } ?>
+                    </tbody>
                 </table>
             </div>
         </section>

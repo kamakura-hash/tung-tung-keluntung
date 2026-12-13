@@ -111,7 +111,10 @@ include "includes/header.php";
                 </div>
                 <div class="table-scroll">
                     <table class="dash-table">
-                        <tr><th>Toko</th><th>Barang</th><th>Status</th><th>Aksi</th></tr>
+                        <thead>
+                            <tr><th>Toko</th><th>Barang</th><th>Status</th><th>Aksi</th></tr>
+                        </thead>
+                        <tbody>
                         <?php if(count($rows) == 0){ ?>
                             <tr><td colspan="4" class="dash-empty"><?= $count['semua'] == 0 ? "Belum ada pesanan masuk. Pesanan muncul di sini setelah Admin meneruskannya." : "Tidak ada pesanan yang cocok." ?></td></tr>
                         <?php } ?>
@@ -153,6 +156,7 @@ include "includes/header.php";
                                 </td>
                             </tr>
                         <?php } ?>
+                        </tbody>
                     </table>
                 </div>
                 <p class="panel-foot">Menampilkan <?= count($rows) ?> dari <?= $count['semua'] ?> pesanan</p>

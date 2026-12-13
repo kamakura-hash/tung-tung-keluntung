@@ -39,8 +39,8 @@ $slides[] = array("title" => "Gabung Membership Dulu",
     "button" => "Lihat Paket", "link" => "paket.php", "image" => "");
 $slides[] = array("link" => "promo", "url" => "katalog.php", "image" => "banner-weekend.jpg", "label" => "Promo Weekend TTK",
     "discount" => "32%", "date" => "Jumat - Minggu, 18 - 20 Desember 2026", "note" => "Berlaku untuk semua member TTK");
-$slides[] = array("link" => "promo", "url" => "katalog.php?category_id=4", "image" => "banner-tepung.jpg", "label" => "Promo Spesial Grosir",
-    "discount" => "15%", "date" => "18 - 20 Desember 2026", "note" => "Tepung Kunci Biru Bogasari 1 kg, khusus member TTK");
+$slides[] = array("link" => "promo", "url" => "katalog.php?category_id=4", "image" => "banner-segitiga.jpg", "label" => "Promo Spesial Grosir",
+    "discount" => "15%", "date" => "18 - 20 Desember 2026", "note" => "Tepung Segitiga Biru Bogasari 1 kg, khusus member TTK");
 // pop up sambutan untuk tamu, sekali tiap kunjungan (index.php?intro=1 untuk melihat lagi)
 $showIntro = !isLoggedIn() && (!isset($_SESSION['intro_seen']) || isset($_GET['intro']));
 $_SESSION['intro_seen'] = true;

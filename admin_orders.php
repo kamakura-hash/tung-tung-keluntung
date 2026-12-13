@@ -162,7 +162,10 @@ include "includes/header.php";
             </div>
             <div class="table-scroll">
                 <table class="dash-table">
-                    <tr><th>Toko</th><th>Barang</th><th>Total</th><th>Pembayaran</th><th>Status</th></tr>
+                    <thead>
+                        <tr><th>Toko</th><th>Barang</th><th>Total</th><th>Pembayaran</th><th>Status</th></tr>
+                    </thead>
+                    <tbody>
                     <?php if(count($rows) == 0){ ?>
                         <tr><td colspan="5" class="dash-empty">Belum ada pesanan di bagian ini.</td></tr>
                     <?php } ?>
@@ -182,6 +185,7 @@ include "includes/header.php";
                             <td><span class="key key-<?= $dot[$order['group']] ?>"><?= e($order['status']) ?></span></td>
                         </tr>
                     <?php } ?>
+                    </tbody>
                 </table>
             </div>
         </section>

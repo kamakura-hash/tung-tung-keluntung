@@ -3,11 +3,12 @@ require_once "includes/init.php";
 $title = "Katalog Produk";
 $keyword = "";
 $categoryId = "";
-if(isset($_GET['keyword'])){
-    $keyword = $_GET['keyword'];
+// $_REQUEST menerima pencarian baik dikirim lewat GET maupun POST
+if(isset($_REQUEST['keyword'])){
+    $keyword = $_REQUEST['keyword'];
 }
-if(isset($_GET['category_id'])){
-    $categoryId = $_GET['category_id'];
+if(isset($_REQUEST['category_id'])){
+    $categoryId = $_REQUEST['category_id'];
 }
 $keywordLike = "%" . $keyword . "%";
 $categoryNumber = (int) $categoryId;

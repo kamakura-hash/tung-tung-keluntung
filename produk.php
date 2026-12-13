@@ -90,14 +90,15 @@ include "includes/header.php";
                     $saleDays = categoryDays($conn, $product['category_id']);
                     $nextDate = "";
                     $daysLeft = 0;
-                    for($i = 1; $i <= 7; $i++){
+                    $i = 0;
+                    do{
+                        $i++;
                         $time = time() + $i * 24 * 60 * 60;
                         if(strpos($saleDays, dayName(date("l", $time))) !== false){
                             $nextDate = dayName(date("l", $time)) . ", " . date("j", $time) . " " . monthName(date("F", $time));
                             $daysLeft = $i;
-                            break;
                         }
-                    }
+                    } while($nextDate === "" && $i < 7);
                     // hari ini hari jualnya, tetapi sudah lewat batas jam pesan
                     $closedToday = strpos($saleDays, dayName(date("l"))) !== false;
                     ?>
@@ -127,16 +128,16 @@ include "includes/header.php";
         <script>
         // jumlah minimal 1, maksimal sebanyak stok, pilihan paket mengikuti jumlah
         function isiJumlah(jumlah){
-            var kotak = document.getElementById("amount");
-            if(!(jumlah >= 1)){
+            const kotak = document.getElementById("amount");
+            if(typeof jumlah != "number" || isNaN(jumlah) || jumlah < 1){
                 jumlah = 1;
             }
             if(jumlah > Number(kotak.max)){
                 jumlah = Number(kotak.max);
             }
             kotak.value = Math.floor(jumlah);
-            var paket = document.getElementsByName("pack");
-            for(var i = 0; i < paket.length; i++){
+            const paket = document.getElementsByName("pack");
+            for(let i = 0; i < paket.length; i++){
                 if(Number(kotak.value) >= Number(paket[i].value)){
                     paket[i].checked = true;
                 }

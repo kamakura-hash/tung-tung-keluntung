@@ -137,7 +137,10 @@ include "includes/header.php";
                     <button type="submit" class="cart-hidden" name="update" value="1">Perbarui</button>
                     <div class="table-card">
                         <table class="cart-table">
-                            <tr><th>Produk</th><th>Harga</th><th>Jumlah</th><th>Subtotal</th></tr>
+                            <thead>
+                                <tr><th>Produk</th><th>Harga</th><th>Jumlah</th><th>Subtotal</th></tr>
+                            </thead>
+                            <tbody>
                             <?php foreach($rows as $row){ ?>
                                 <?php $id = $row['product_id']; ?>
                                 <tr>
@@ -174,6 +177,7 @@ include "includes/header.php";
                                     <td><b><?= rupiah($row['qty'] * $row['price']) ?></b></td>
                                 </tr>
                             <?php } ?>
+                            </tbody>
                         </table>
                     </div>
                     <div class="cart-actions">

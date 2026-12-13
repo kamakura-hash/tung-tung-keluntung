@@ -71,7 +71,10 @@ include "includes/header.php";
             </div>
             <div class="table-scroll">
                 <table class="dash-table">
-                    <tr><th>Produk</th><th>MOQ</th><th>Keadaan</th><th>Stok</th></tr>
+                    <thead>
+                        <tr><th>Produk</th><th>MOQ</th><th>Keadaan</th><th>Stok</th></tr>
+                    </thead>
+                    <tbody>
                     <?php if(count($rows) == 0){ ?>
                         <tr><td colspan="4" class="dash-empty">Tidak ada produk yang cocok.</td></tr>
                     <?php } ?>
@@ -100,6 +103,7 @@ include "includes/header.php";
                             </td>
                         </tr>
                     <?php } ?>
+                    </tbody>
                 </table>
             </div>
             <p class="panel-foot">Menampilkan <?= count($rows) ?> dari <?= $count['semua'] ?> produk</p>

@@ -1,5 +1,5 @@
     </div>
-    <div class="footer">
+    <footer class="footer">
         <?php if(!$isStaff){ ?>
             <div class="layout footer-grid">
                 <div>
@@ -124,7 +124,7 @@
                 Copyright &copy; <?= date("Y") ?> Tung Tung Keluntung
             </div>
         </div>
-    </div>
-    <script src="assets/js/dropdown.js"></script>
+    </footer>
+    <script src="assets/js/dropdown.js?v=4"></script>
 </body>
 </html>

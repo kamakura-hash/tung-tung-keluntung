@@ -55,7 +55,10 @@ foreach($perStatus as $amount){
                 <?php dashTitle("Laporan ketidaksesuaian", mysqli_num_rows($complaints)); ?>
                 <div class="table-scroll">
                     <table class="dash-table">
-                        <tr><th>Barang</th><th>Masalah</th><th>Penanganan</th><th>Status</th></tr>
+                        <thead>
+                            <tr><th>Barang</th><th>Masalah</th><th>Penanganan</th><th>Status</th></tr>
+                        </thead>
+                        <tbody>
                         <?php if(mysqli_num_rows($complaints) == 0){ ?>
                             <tr><td colspan="4" class="dash-empty">Belum ada laporan.</td></tr>
                         <?php } ?>
@@ -68,6 +71,7 @@ foreach($perStatus as $amount){
                                 <td><span class="key key-<?= $row['status'] == "Selesai" ? "ok" : "low" ?>"><?= e($row['status']) ?></span></td>
                             </tr>
                         <?php } ?>
+                        </tbody>
                     </table>
                 </div>
             </section>

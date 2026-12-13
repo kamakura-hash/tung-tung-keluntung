@@ -280,6 +280,13 @@ td select{
     text-decoration: none;
     margin-bottom: 8px;
 }
+.footer a:link,
+.footer a:visited{
+    color: #ffffff;
+}
+a:active{
+    opacity: 0.7;
+}
 .footer a:hover{
     text-decoration: underline;
 }
@@ -904,25 +911,15 @@ html{
     background-size: cover;
     background-position: center bottom;
 }
-/* kartu bergambar: judul di atas, ilustrasi mengisi sisa kotak */
-.intro-art-pic{
-    padding-bottom: 0;
-}
-.intro-art-pic img{
-    display: block;
-    flex: 1;
-    width: calc(100% + 24px);
-    min-height: 0;
-    margin: 0 -12px;
-    border-radius: 12px;
-    object-fit: cover;
-}
-/* gambar tinggi: tampilkan bagian atasnya, tanda nama ilustrator tetap terlihat */
-.intro-art-pic img.intro-art-top{
-    object-position: center top;
-}
 .intro-card .intro-art-photo .intro-art-title{
     color: #ffffff;
+}
+/* kartu 1 dan 3: ilustrasi penuh, bagian atas digelapkan supaya judul putih terbaca */
+.intro-art-photo.intro-art-warung{
+    background-image: linear-gradient(rgba(38, 24, 17, 0.95), rgba(38, 24, 17, 0.8) 25%, rgba(38, 24, 17, 0) 55%), url("../img/intro/warung.webp");
+}
+.intro-art-photo.intro-art-hp{
+    background-image: linear-gradient(rgba(38, 24, 17, 0.95), rgba(38, 24, 17, 0.8) 25%, rgba(38, 24, 17, 0) 55%), url("../img/intro/pesan-hp.png");
 }
 .intro-hidden{
     display: none;
@@ -1585,6 +1582,67 @@ html{
 .search-bar .select-box{
     margin-bottom: 0;
 }
+.select-menu .select-list{
+    display: block;
+    width: 100%;
+    min-width: 230px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+    font-size: 14px;
+    cursor: pointer;
+}
+.select-list optgroup{
+    padding-top: 10px;
+    color: #6b7280;
+    font-size: 12px;
+}
+.select-list option{
+    padding: 9px 12px;
+    border: 1px solid #ffffff;
+    border-radius: 4px;
+    color: #111827;
+    font-size: 14px;
+    font-weight: normal;
+}
+.select-list option:hover{
+    border-color: #ff862f;
+    color: #b8430f;
+}
+.select-list option:checked{
+    border-color: #ff862f;
+    background: linear-gradient(#ffffff, #ffffff);
+    color: #b8430f;
+    font-weight: bold;
+}
+.field-hint{
+    display: block;
+    margin: -8px 0 14px;
+    color: #6b7280;
+    font-size: 13px;
+}
+.field-hint:empty{
+    display: none;
+}
+.field-hint-ok{
+    color: #15803d;
+}
+.field-hint-wrong{
+    color: #b91c1c;
+}
+.form-group{
+    margin: 0;
+    padding: 0;
+    border: 0;
+    min-width: 0;
+}
+.form-group legend{
+    margin-bottom: 14px;
+    color: #111827;
+    font-size: 16px;
+    font-weight: bold;
+}
 /* di dalam tabel daftar pilihan mendorong baris, supaya tidak terpotong */
 .table-card .select-box{
     margin-bottom: 8px;
@@ -2138,6 +2196,17 @@ html{
 .track-price{
     text-align: right;
     white-space: nowrap;
+}
+.track-item:last-child{
+    padding-bottom: 0;
+    border-bottom: 0;
+}
+/* status laporan di pojok kanan atas */
+.track-report-head{
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
 }
 .track-total{
     display: flex;

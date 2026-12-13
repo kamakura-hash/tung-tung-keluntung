@@ -80,7 +80,10 @@ include "includes/header.php";
 
             <div class="table-scroll">
                 <table>
-                    <tr><th>Barang</th><th>Dipesan</th><th>Bermasalah</th><th>Harga</th><th>Nilai bermasalah</th></tr>
+                    <thead>
+                        <tr><th>Barang</th><th>Dipesan</th><th>Bermasalah</th><th>Harga</th><th>Nilai bermasalah</th></tr>
+                    </thead>
+                    <tbody>
                     <tr>
                         <td><?= e($report['brand'] . " " . $report['product_name']) ?></td>
                         <td><?= $report['ordered'] ?> <?= e($report['unit']) ?></td>
@@ -88,6 +91,7 @@ include "includes/header.php";
                         <td><?= rupiah($report['price']) ?></td>
                         <td><b><?= rupiah($report['qty'] * $report['price']) ?></b></td>
                     </tr>
+                    </tbody>
                 </table>
             </div>
             <div class="sheet-total">

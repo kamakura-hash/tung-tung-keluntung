@@ -170,7 +170,10 @@ include "includes/header.php";
             <h2>Riwayat Membership</h2>
             <div class="table-card">
                 <table>
-                    <tr><th>Paket</th><th>Biaya</th><th>Mulai</th><th>Berakhir</th><th>Status</th></tr>
+                    <thead>
+                        <tr><th>Paket</th><th>Biaya</th><th>Mulai</th><th>Berakhir</th><th>Status</th></tr>
+                    </thead>
+                    <tbody>
                     <?php foreach($rows as $row){ ?>
                         <tr>
                             <td><?= e($row['package_name']) ?></td>
@@ -180,6 +183,7 @@ include "includes/header.php";
                             <td><span class="status-text"><?= e($row['status']) ?></span></td>
                         </tr>
                     <?php } ?>
+                    </tbody>
                 </table>
             </div>
         <?php } ?>

@@ -13,7 +13,7 @@ $types = array("toko" => "Toko Kelontong", "korporasi" => "Korporasi", "yayasan"
 $businessType = "toko";
 $businessName = "";
 $address = "";
-if($_SERVER['REQUEST_METHOD'] == "POST"){
+if($_SERVER['REQUEST_METHOD'] === "POST"){
     $name = trim($_POST['name']);
     $email = trim($_POST['email']);
     $phone = trim($_POST['phone']);
@@ -23,10 +23,10 @@ if($_SERVER['REQUEST_METHOD'] == "POST"){
     $businessName = trim($_POST['business_name']);
     $address = trim($_POST['address']);
 
-    if($name == ""){
+    if(empty($name)){
         $errors['name'] = "Nama harus diisi";
     }
-    if($email == ""){
+    if(empty($email)){
         $errors['email'] = "Email harus diisi";
     } else if(!filter_var($email, FILTER_VALIDATE_EMAIL)){
         $errors['email'] = "Format email tidak valid";
@@ -41,8 +41,8 @@ if($_SERVER['REQUEST_METHOD'] == "POST"){
     if(!isOnlyNumbers($phone) || strlen($phone) < 10 || strlen($phone) > 13){
         $errors['phone'] = "Nomor telepon harus angka, 10 - 13 digit";
     }
-    if(strlen($password) < 8){
-        $errors['password'] = "Password minimal 8 karakter";
+    if(strlen($password) < MIN_PASSWORD){
+        $errors['password'] = "Password minimal " . MIN_PASSWORD . " karakter";
     }
     if($confirm != $password){
         $errors['confirm'] = "Konfirmasi password harus sama";
@@ -50,10 +50,10 @@ if($_SERVER['REQUEST_METHOD'] == "POST"){
     if(!isset($types[$businessType])){
         $businessType = "toko";
     }
-    if($businessName == ""){
+    if(empty($businessName)){
         $errors['business_name'] = "Nama usaha harus diisi";
     }
-    if($address == ""){
+    if(empty($address)){
         $errors['address'] = "Alamat harus diisi";
     } else if(!inJabodetabek($address)){
         $errors['address'] = "Alamat harus di wilayah Jabodetabek";
@@ -73,6 +73,11 @@ if($_SERVER['REQUEST_METHOD'] == "POST"){
         header("Location: login.php?register=success");
         exit();
     }
+    // ringkasan di atas formulir
+    if(count($errors) > 0){
+        $error = "Ada " . count($errors);
+        $error .= " isian yang perlu diperbaiki";
+    }
 }
 function showError($errors, $key){
     if(isset($errors[$key])){
@@ -82,34 +87,43 @@ function showError($errors, $key){
 include "includes/header.php";
 ?>
         <div class="card">
-            <form method="post" action="register.php" enctype="multipart/form-data">
+            <form method="post" action="register.php" enctype="multipart/form-data" onsubmit="return cekDaftar()">
+                <fieldset class="form-group">
+                <legend>Data Penanggung Jawab</legend>
                 <label for="name">Nama Penanggung Jawab</label>
-                <input type="text" id="name" name="name" value="<?= e($name) ?>">
+                <input type="text" id="name" name="name" value="<?= e($name) ?>" required>
                 <?php showError($errors, "name"); ?>
                 <label for="email">Email</label>
-                <input type="text" id="email" name="email" value="<?= e($email) ?>">
+                <input type="email" id="email" name="email" value="<?= e($email) ?>" required>
                 <?php showError($errors, "email"); ?>
                 <label for="phone">Nomor Telepon</label>
-                <input type="text" id="phone" name="phone" value="<?= e($phone) ?>">
+                <input type="text" id="phone" name="phone" value="<?= e($phone) ?>" onfocus="tampilPetunjukTelepon()" onblur="cekTelepon(this)" required>
+                <small class="field-hint" id="phoneHint"></small>
                 <?php showError($errors, "phone"); ?>
                 <label for="password">Password</label>
-                <input type="password" id="password" name="password">
+                <input type="password" id="password" name="password" minlength="<?= MIN_PASSWORD ?>" onkeyup="cekPassword(this)" required>
+                <small class="field-hint" id="passwordHint"></small>
                 <?php showError($errors, "password"); ?>
                 <label for="confirm_password">Konfirmasi Password</label>
-                <input type="password" id="confirm_password" name="confirm_password">
+                <input type="password" id="confirm_password" name="confirm_password" required>
                 <?php showError($errors, "confirm"); ?>
+                </fieldset>
+                <fieldset class="form-group">
+                <legend>Data Usaha</legend>
                 <label for="business_type">Tipe Usaha</label>
                 <?php dropdownBox("business_type", $types, $businessType); ?>
                 <label for="business_name">Nama Usaha</label>
-                <input type="text" id="business_name" name="business_name" value="<?= e($businessName) ?>">
+                <input type="text" id="business_name" name="business_name" value="<?= e($businessName) ?>" required>
                 <?php showError($errors, "business_name"); ?>
                 <label for="address">Alamat</label>
-                <textarea id="address" name="address" placeholder="Jl. Melati 1, Tebet, Jakarta"><?= e($address) ?></textarea>
+                <textarea id="address" name="address" placeholder="Jl. Melati 1, Tebet, Jakarta" required><?= e($address) ?></textarea>
                 <?php showError($errors, "address"); ?>
                 <label for="document">Dokumen Verifikasi (NPWP untuk korporasi dan yayasan, NIB/KTP untuk toko)</label>
-                <input type="file" id="document" name="document">
+                <input type="file" id="document" name="document" required>
                 <?php showError($errors, "document"); ?>
+                </fieldset>
                 <button type="submit" class="btn btn-primary btn-sm">Register</button>
             </form>
         </div>
+        <script src="assets/js/register.js"></script>
 <?php include "includes/footer.php"; ?>

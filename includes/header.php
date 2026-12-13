@@ -75,18 +75,19 @@ if($activeLink == "paket.php"){
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TTK - <?= e($title) ?></title>
-    <link rel="stylesheet" href="assets/css/style.css?v=25">
+    <link rel="icon" type="image/png" href="assets/img/favicon.png">
+    <link rel="stylesheet" href="assets/css/style.css?v=34">
 </head>
 <body>
-    <div class="navbar">
+    <header class="navbar">
         <div class="layout navbar-inner">
             <a class="logo" href="<?= $homeLink ?>"><img src="assets/img/logo.png" alt="Tung Tung Keluntung"></a>
             <?php if(count($menu) > 0){ ?>
-                <div class="tabs">
+                <nav class="tabs">
                     <?php foreach($menu as $label => $link){ ?>
                         <a href="<?= $link ?>"<?php if($activeLink == $link){ echo ' class="tab-active"'; } ?>><?= $label ?></a>
                     <?php } ?>
-                </div>
+                </nav>
             <?php } else{ ?>
                 <?php include "includes/search_bar.php"; ?>
             <?php } ?>
@@ -105,7 +106,7 @@ if($activeLink == "paket.php"){
                 <?php include "includes/search_bar.php"; ?>
             </div>
         <?php } ?>
-    </div>
+    </header>
     <?php if(isset($heroFile)){ include $heroFile; } ?>
     <div class="layout container<?php if(isset($dashboard)){ echo ' dash'; } ?>">
         <?php if(!isset($hideTitle) && !isset($dashboard)){ ?>

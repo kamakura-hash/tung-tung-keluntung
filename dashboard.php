@@ -54,15 +54,18 @@ if($_SERVER['REQUEST_METHOD'] == "POST" && isset($_POST['item_id'])){
     $type = $_POST['complaint_type'];
     $qty = trim($_POST['qty']);
     $description = trim($_POST['description']);
-    $item = mysqli_fetch_assoc(mysqli_query($conn, "SELECT order_items.qty FROM order_items
+    $reportDate = $_POST['report_date'];
+    $item = mysqli_fetch_assoc(mysqli_query($conn, "SELECT order_items.qty, orders.order_date FROM order_items
         JOIN orders ON order_items.order_id = orders.order_id
-        WHERE order_items.item_id = $itemId AND orders.user_id = $userId AND orders.status = 'Diterima' AND order_items.status = 'diteruskan'"));
+        WHERE order_items.item_id = $itemId AND orders.user_id = $userId AND orders.status IN ('Tiba', 'Diterima') AND order_items.status = 'diteruskan'"));
     if(!$item){
         $error = "Barang yang dilaporkan tidak ditemukan";
     } else if($type != "Kurang" && $type != "Rusak" && $type != "Tidak sesuai"){
         $error = "Pilih jenis masalah";
     } else if(!isOnlyNumbers($qty) || $qty < 1 || $qty > $item['qty']){
         $error = "Jumlah bermasalah tidak sesuai jumlah pesanan";
+    } else if(empty($reportDate) || $reportDate < $item['order_date'] || $reportDate > date("Y-m-d")){
+        $error = "Tanggal laporan harus di antara tanggal pesan dan hari ini";
     } else if($description == ""){
         $error = "Keterangan harus diisi";
     } else{
@@ -72,9 +75,8 @@ if($_SERVER['REQUEST_METHOD'] == "POST" && isset($_POST['item_id'])){
         if($photo == "" && ($chosen || $type != "Kurang")){
             $error = "Upload foto bukti barang .jpg atau .png (maksimal 2MB)";
         } else{
-            $today = date("Y-m-d");
             $stmt = mysqli_prepare($conn, "INSERT INTO complaints (item_id, complaint_type, qty, description, photo, created_date) VALUES (?, ?, ?, ?, ?, ?)");
-            mysqli_stmt_bind_param($stmt, "isisss", $itemId, $type, $qty, $description, $photo, $today);
+            mysqli_stmt_bind_param($stmt, "isisss", $itemId, $type, $qty, $description, $photo, $reportDate);
             mysqli_stmt_execute($stmt);
             $success = "Laporan dikirim ke distributor.";
         }
@@ -158,11 +160,17 @@ include "includes/header.php";
                 $step = 1;
             }
 
-            $badgeClass = "";
-            if($stopped){
-                $badgeClass = " track-badge-off";
-            } else if($status == "Diterima"){
-                $badgeClass = " track-badge-done";
+            switch($status){
+                case "Dibatalkan":
+                case "Tidak diproses":
+                    $badgeClass = " track-badge-off";
+                    break;
+                case "Diterima":
+                    $badgeClass = " track-badge-done";
+                    break;
+                default:
+                    $badgeClass = "";
+                    break;
             }
             $methodNames = array("COD" => "COD (bayar di tempat)", "Transfer" => "Transfer penuh", "DP" => "DP 30%");
             ?>
@@ -197,7 +205,7 @@ include "includes/header.php";
                             <button type="submit" class="btn btn-primary btn-sm">Terima Barang</button>
                         </form>
                     <?php } ?>
-                    <?php if($status == "Diterima"){ ?>
+                    <?php if($status == "Tiba" || $status == "Diterima"){ ?>
                         <a class="btn btn-outline btn-sm" href="dashboard.php?report=<?= $orderId ?>">Lapor Masalah</a>
                     <?php } ?>
                 </div>
@@ -346,7 +354,7 @@ include "includes/header.php";
             $items = mysqli_query($conn, "SELECT order_items.item_id, products.brand, products.product_name FROM order_items
                 JOIN products ON order_items.product_id = products.product_id
                 JOIN orders ON order_items.order_id = orders.order_id
-                WHERE orders.order_id = $reportId AND orders.user_id = $userId AND orders.status = 'Diterima' AND order_items.status = 'diteruskan'");
+                WHERE orders.order_id = $reportId AND orders.user_id = $userId AND orders.status IN ('Tiba', 'Diterima') AND order_items.status = 'diteruskan'");
             ?>
             <div class="card">
                 <h3>Lapor Masalah Pesanan #<?= $reportId ?></h3>
@@ -362,9 +370,11 @@ include "includes/header.php";
                     <label for="complaint_type">Jenis Masalah</label>
                     <?php dropdownBox("complaint_type", array("Kurang" => "Kurang", "Rusak" => "Rusak", "Tidak sesuai" => "Tidak sesuai")); ?>
                     <label for="qty">Jumlah Bermasalah</label>
-                    <input type="number" id="qty" name="qty" min="1">
+                    <input type="number" id="qty" name="qty" min="1" required>
+                    <label for="report_date">Tanggal Laporan</label>
+                    <input type="date" id="report_date" name="report_date" value="<?= date("Y-m-d") ?>" max="<?= date("Y-m-d") ?>" required>
                     <label for="description">Keterangan</label>
-                    <textarea id="description" name="description"></textarea>
+                    <textarea id="description" name="description" required></textarea>
                     <label for="photo">Foto Bukti (.jpg / .png, wajib jika rusak atau tidak sesuai)</label>
                     <input type="file" id="photo" name="photo">
                     <button type="submit" class="btn btn-primary btn-sm">Kirim Laporan</button>
@@ -373,30 +383,34 @@ include "includes/header.php";
         <?php } ?>
 
         <?php
-        $complaints = mysqli_query($conn, "SELECT complaints.*, orders.order_id, products.brand FROM complaints
+        $complaints = mysqli_query($conn, "SELECT complaints.*, orders.order_id, products.brand, products.product_name, products.unit, products.image FROM complaints
             JOIN order_items ON complaints.item_id = order_items.item_id
             JOIN orders ON order_items.order_id = orders.order_id
             JOIN products ON order_items.product_id = products.product_id
             WHERE orders.user_id = $userId ORDER BY complaints.complaint_id DESC");
         ?>
         <?php if(mysqli_num_rows($complaints) > 0){ ?>
-            <h2>Laporan Saya</h2>
-            <div class="table-card">
-                <table>
-                    <tr><th>Pesanan</th><th>Barang</th><th>Masalah</th><th>Keterangan</th><th>Penanganan</th><th>Status</th><th>Detail</th></tr>
-                    <?php while($row = mysqli_fetch_assoc($complaints)){ ?>
-                        <tr>
-                            <td>#<?= $row['order_id'] ?></td>
-                            <td><?= e($row['brand']) ?></td>
-                            <td><?= e($row['complaint_type']) ?> (<?= $row['qty'] ?>)</td>
-                            <td><?= e($row['description']) ?></td>
-                            <td><?= e($row['resolution']) ?></td>
-                            <td><?= e($row['status']) ?></td>
-                            <td><a href="laporan.php?id=<?= $row['complaint_id'] ?>">Lihat</a></td>
-                        </tr>
-                    <?php } ?>
-                </table>
-            </div>
+            <?php while($row = mysqli_fetch_assoc($complaints)){ ?>
+                <?php $badge = $row['status'] == "Selesai" ? " track-badge-done" : ""; ?>
+                <div class="card">
+                    <div class="track-report-head">
+                        <h3>Laporan Pesanan #<?= $row['order_id'] ?></h3>
+                        <span class="track-badge<?= $badge ?>"><?= e($row['status']) ?></span>
+                    </div>
+                    <div class="track-item">
+                        <img src="assets/img/produk/<?= e($row['image']) ?>" alt="">
+                        <div class="track-item-name">
+                            <b><?= e($row['brand']) ?> <?= e($row['product_name']) ?></b>
+                            <p class="track-muted"><?= e($row['complaint_type']) ?>, <?= $row['qty'] ?> <?= e($row['unit']) ?></p>
+                            <p><?= e($row['description']) ?></p>
+                            <?php if($row['resolution'] != ""){ ?>
+                                <p class="track-muted">Penanganan: <?= e($row['resolution']) ?></p>
+                            <?php } ?>
+                        </div>
+                        <a class="link-detail" href="laporan.php?id=<?= $row['complaint_id'] ?>">Lihat detail</a>
+                    </div>
+                </div>
+            <?php } ?>
         <?php } ?>
         </div>
 <?php include "includes/footer.php"; ?>

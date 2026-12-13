@@ -15,9 +15,8 @@ $introPackages = membershipPackages();
                     <h2>Mengapa belanja grosir lewat Tung Tung Keluntung?</h2>
                     <div class="intro-grid">
                         <div class="intro-item">
-                            <div class="intro-art intro-art-pic">
+                            <div class="intro-art intro-art-photo intro-art-warung">
                                 <p class="intro-art-title">Belanja grosir tanpa harus beli partai besar</p>
-                                <img src="assets/img/intro/warung.webp" alt="Ilustrasi warung kelontong oleh L.Jane" class="intro-art-top">
                             </div>
                             <h3>Gabung Pesanan Penuhi MOQ</h3>
                             <p>Pesanan anggota digabung sesuai jadwal kategori harian untuk memenuhi MOQ distributor.</p>
@@ -30,9 +29,8 @@ $introPackages = membershipPackages();
                             <p>Tamu bebas cek harga dan stok. Daftar, verifikasi usaha, lalu aktifkan membership untuk checkout.</p>
                         </div>
                         <div class="intro-item">
-                            <div class="intro-art intro-art-pic">
+                            <div class="intro-art intro-art-photo intro-art-hp">
                                 <p class="intro-art-title">Pembayaran fleksibel &amp; kirim terlacak</p>
-                                <img src="assets/img/intro/pesan-hp.png" alt="Ilustrasi memesan lewat HP">
                             </div>
                             <h3>COD, Transfer &amp; Kurir</h3>
                             <p>Bayar COD, transfer, atau DP 30%. Diantar kurir ekspedisi dari depo TTK.</p>

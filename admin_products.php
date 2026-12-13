@@ -86,13 +86,7 @@ include "includes/header.php";
             <form method="post" action="admin_products.php">
                 <input type="hidden" name="product_id" value="<?= e($editId) ?>">
                 <label for="category_id">Kategori</label>
-                <?php
-                $categoryList = array();
-                while($category = mysqli_fetch_assoc($categories)){
-                    $categoryList[$category['category_id']] = $category['category_name'];
-                }
-                dropdownBox("category_id", $categoryList, $form['category_id']);
-                ?>
+                <?php categorySelect($categories, $form['category_id']); ?>
                 <?php foreach($fields as $key => $label){ ?>
                     <label for="<?= $key ?>"><?= $label ?></label>
                     <input type="text" id="<?= $key ?>" name="<?= $key ?>" value="<?= e($form[$key]) ?>">
@@ -114,7 +108,10 @@ include "includes/header.php";
                 </div>
                 <div class="table-scroll">
                     <table class="dash-table">
-                        <tr><th>Produk</th><th>Harga</th><th>MOQ</th><th>Stok</th><th>Aksi</th></tr>
+                        <thead>
+                            <tr><th>Produk</th><th>Harga</th><th>MOQ</th><th>Stok</th><th>Aksi</th></tr>
+                        </thead>
+                        <tbody>
                         <?php if(count($rows) == 0){ ?>
                             <tr><td colspan="5" class="dash-empty">Tidak ada produk yang cocok.</td></tr>
                         <?php } ?>
@@ -143,6 +140,7 @@ include "includes/header.php";
                                 </td>
                             </tr>
                         <?php } ?>
+                        </tbody>
                     </table>
                 </div>
             </section>

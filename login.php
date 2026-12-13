@@ -79,9 +79,9 @@ include "includes/header.php";
         <div class="card">
             <form method="post" action="login.php">
                 <label for="email">Email</label>
-                <input type="text" id="email" name="email" value="<?= e($email) ?>">
+                <input type="email" id="email" name="email" value="<?= e($email) ?>" required>
                 <label for="password">Password</label>
-                <input type="password" id="password" name="password">
+                <input type="password" id="password" name="password" required>
                 <div class="checkbox-line">
                     <input type="checkbox" id="remember" name="remember" value="yes">
                     Ingat email saya

@@ -1,5 +1,5 @@
 <!-- slideshow beranda, selebar halaman -->
-        <div class="slideshow">
+        <div class="slideshow" onmouseover="jedaSlide(true)" onmouseout="jedaSlide(false)">
             <?php foreach($slides as $number => $slide){ ?>
                 <?php if($slide['link'] == "paket.php"){ ?>
                     <a class="slide slide-member<?php if($number == 0){ echo " slide-first"; } ?>" id="slide<?= $number ?>" href="paket.php">
@@ -32,4 +32,4 @@
                 <?php } ?>
             <?php } ?>
         </div>
-        <script src="assets/js/slideshow.js"></script>
+        <script src="assets/js/slideshow.js?v=2"></script>

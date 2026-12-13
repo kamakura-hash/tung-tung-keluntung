@@ -69,7 +69,10 @@ $pendingMember = countRows($conn, "SELECT COUNT(*) FROM memberships WHERE status
             </div>
             <div class="table-scroll">
                 <table class="dash-table">
-                    <tr><th>Usaha</th><th>Alamat</th><th>Dokumen</th><th>Status</th><th>Aksi</th></tr>
+                    <thead>
+                        <tr><th>Usaha</th><th>Alamat</th><th>Dokumen</th><th>Status</th><th>Aksi</th></tr>
+                    </thead>
+                    <tbody>
                     <?php if(count($userRows) == 0){ ?>
                         <tr><td colspan="5" class="dash-empty">Tidak ada akun di bagian ini.</td></tr>
                     <?php } ?>
@@ -104,6 +107,7 @@ $pendingMember = countRows($conn, "SELECT COUNT(*) FROM memberships WHERE status
                             </td>
                         </tr>
                     <?php } ?>
+                    </tbody>
                 </table>
             </div>
         </section>
@@ -111,7 +115,10 @@ $pendingMember = countRows($conn, "SELECT COUNT(*) FROM memberships WHERE status
             <h2>Transaksi membership</h2>
             <div class="table-scroll">
                 <table class="dash-table">
-                    <tr><th>Anggota</th><th>Paket</th><th>Bukti</th><th>Berlaku</th><th>Status</th><th>Aksi</th></tr>
+                    <thead>
+                        <tr><th>Anggota</th><th>Paket</th><th>Bukti</th><th>Berlaku</th><th>Status</th><th>Aksi</th></tr>
+                    </thead>
+                    <tbody>
                     <?php if(mysqli_num_rows($memberships) == 0){ ?>
                         <tr><td colspan="6" class="dash-empty">Belum ada transaksi membership.</td></tr>
                     <?php } ?>
@@ -137,6 +144,7 @@ $pendingMember = countRows($conn, "SELECT COUNT(*) FROM memberships WHERE status
                             </td>
                         </tr>
                     <?php } ?>
+                    </tbody>
                 </table>
             </div>
         </section>

@@ -15,7 +15,7 @@ include "includes/header.php";
                 <li>Daftar dan unggah dokumen verifikasi.</li>
                 <li>Tunggu verifikasi Admin, lalu bayar membership.</li>
                 <li>Pesan produk yang dibuka hari itu.</li>
-                <li>Pilih pembayaran COD, Transfer, atau DP 30%.</li>
+                <li>Pilih pembayaran COD, Transfer, atau DP 30%. DP tidak berlaku untuk Mi Instan &amp; Beras serta Minyak Goreng &amp; Air Minum.</li>
                 <li>Terima barang, periksa, lalu laporkan jika ada masalah.</li>
             </ol>
         </div>
@@ -24,9 +24,11 @@ include "includes/header.php";
             <ol class="help-list">
                 <li>Pemesanan dibuka jam 00.00 - <?= $deadlineHour ?>.00 setiap hari.</li>
                 <li>Hanya anggota dengan membership aktif yang bisa memesan.</li>
+                <li>Layanan hanya untuk alamat di Jabodetabek.</li>
+                <li>Beli paketan lebih murah: mulai 5 satuan diskon 3%, mulai 10 satuan diskon 5%.</li>
                 <li>Produk diteruskan ke distributor jika total pesanan gabungan memenuhi MOQ.</li>
                 <li>Pesanan Transfer atau DP baru dihitung setelah pembayaran diverifikasi.</li>
-                <li>Pengiriman di bawah 50 kg lewat kargo, selebihnya memakai truk distributor.</li>
+                <li>Distributor mengirim barang ke depo TTK, lalu kurir ekspedisi mengantarnya ke beberapa toko sekaligus (multidrop).</li>
             </ol>
         </div>
         <div class="card" id="membership">

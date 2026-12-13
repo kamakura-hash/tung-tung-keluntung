@@ -1,6 +1,8 @@
 <?php
 // pemesanan dibuka jam 00.00 dan ditutup (close order) jam 15.00 setiap hari
 $deadlineHour = 15;
+// depo TTK: barang distributor singgah di sini sebelum diantar kurir. Ganti dengan alamat depo yang sebenarnya
+$depot = "Kawasan Industri Pulogadung, Jakarta Timur";
 // MODE UJI: true = membership langsung aktif tanpa konfirmasi Admin. Ubah ke false untuk alur asli
 $autoConfirmMembership = true;
 
@@ -148,6 +150,68 @@ function dropdownBox($name, $options, $selected = ""){
         echo '<button type="button"' . $class . ' value="' . e($value) . '" onclick="chooseDropdown(\'' . $box . '\', this)">' . e($label) . '</button>';
     }
     echo '</div></div>';
+}
+// progres gabungan hari ini, dihitung sama seperti saat Admin memproses pesanan
+function groupProgress($conn, $productId){
+    $orderDate = date("Y-m-d");
+    $stmt = mysqli_prepare($conn, "SELECT orders.user_id, orders.status AS order_status, orders.payment_method, orders.payment_status,
+        order_items.qty, order_items.status AS item_status FROM order_items
+        JOIN orders ON order_items.order_id = orders.order_id
+        WHERE order_items.product_id = ? AND orders.order_date = ?");
+    mysqli_stmt_bind_param($stmt, "is", $productId, $orderDate);
+    mysqli_stmt_execute($stmt);
+    $rows = mysqli_stmt_get_result($stmt);
+    $collected = 0;
+    $unpaid = 0;
+    $shops = array();
+    $processed = false;
+    while($row = mysqli_fetch_assoc($rows)){
+        if($row['order_status'] == "Menunggu"){
+            // COD boleh langsung, Transfer/DP harus sudah dibayar
+            if($row['payment_method'] == "COD" || $row['payment_status'] != "belum bayar"){
+                $collected = $collected + $row['qty'];
+                $shops[$row['user_id']] = true;
+            } else{
+                $unpaid = $unpaid + $row['qty'];
+            }
+        } else if($row['item_status'] == "diteruskan"){
+            $collected = $collected + $row['qty'];
+            $shops[$row['user_id']] = true;
+            $processed = true;
+        }
+    }
+    return array("collected" => $collected, "unpaid" => $unpaid, "shops" => $shops, "processed" => $processed);
+}
+// layanan hanya untuk Jabodetabek. Nama kota dicari setelah koma pertama,
+// supaya nama jalan seperti "Jl. Bogor 5, Semarang" tidak ikut lolos
+function inJabodetabek($address){
+    $cities = array("Jakarta", "Bogor", "Depok", "Tangerang", "Bekasi");
+    $parts = explode(",", $address);
+    $start = count($parts) > 1 ? 1 : 0;
+    for($i = $start; $i < count($parts); $i++){
+        foreach($cities as $city){
+            if(stripos($parts[$i], $city) !== false){
+                return true;
+            }
+        }
+    }
+    return false;
+}
+// harga paketan: isi paket => diskon persen. Berlaku juga kalau jumlah di keranjang mencapai isi paket
+$packs = array(1 => 0, 5 => 3, 10 => 5);
+// harga per satuan sesuai jumlah yang dibeli, dibulatkan ke bawah per Rp 100
+function unitPrice($price, $qty){
+    global $packs;
+    $off = 0;
+    foreach($packs as $size => $percent){
+        if($qty >= $size){
+            $off = $percent;
+        }
+    }
+    if($off == 0){
+        return (int) $price;
+    }
+    return (int) ($price * (100 - $off) / 10000) * 100;
 }
 function membershipPackages(){
     return array(

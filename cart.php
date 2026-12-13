@@ -53,13 +53,20 @@ if($_SERVER['REQUEST_METHOD'] == "POST"){
     $productId = (int) $_POST['product_id'];
     $product = mysqli_fetch_assoc(mysqli_query($conn, "SELECT * FROM products WHERE product_id = $productId"));
     if($product && isOpenToday($conn, $product['category_id']) && date("H") < $deadlineHour){
-        $qty = 1;
+        // jumlah dari halaman produk (minimal 1), tombol lain menambah 1
+        $add = 1;
+        if(isset($_POST['amount']) && isOnlyNumbers($_POST['amount']) && $_POST['amount'] > 0){
+            $add = (int) $_POST['amount'];
+        }
+        $qty = $add;
         if(isset($_SESSION['cart'][$productId])){
-            $qty = $_SESSION['cart'][$productId] + 1;
+            $qty = $_SESSION['cart'][$productId] + $add;
         }
         if($qty <= $product['stock']){
             $_SESSION['cart'][$productId] = $qty;
             $_SESSION['flash'] = $product['brand'] . " " . $product['product_name'] . " masuk keranjang (" . $qty . " " . $product['unit'] . ")";
+        } else{
+            $_SESSION['cart_error'] = "Stok " . $product['brand'] . " tinggal " . $product['stock'] . " " . $product['unit'];
         }
     }
 }

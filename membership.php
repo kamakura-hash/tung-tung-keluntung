@@ -104,6 +104,7 @@ function shortDate($date){
     }
     return date("j", strtotime($date)) . " " . monthName(date("F", strtotime($date))) . " " . date("Y", strtotime($date));
 }
+$hideTitle = true;
 include "includes/header.php";
 ?>
         <div class="membership-grid">

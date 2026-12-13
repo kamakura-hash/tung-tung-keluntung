@@ -1,32 +1,10 @@
 <?php
 // progres gabungan hari ini, dihitung sama seperti saat Admin memproses pesanan
-$orderDate = date("Y-m-d");
-$stmt = mysqli_prepare($conn, "SELECT orders.user_id, orders.status AS order_status, orders.payment_method, orders.payment_status,
-    order_items.qty, order_items.status AS item_status FROM order_items
-    JOIN orders ON order_items.order_id = orders.order_id
-    WHERE order_items.product_id = ? AND orders.order_date = ?");
-mysqli_stmt_bind_param($stmt, "is", $product['product_id'], $orderDate);
-mysqli_stmt_execute($stmt);
-$rows = mysqli_stmt_get_result($stmt);
-$collected = 0;
-$unpaid = 0;
-$shops = array();
-$processed = false;
-while($row = mysqli_fetch_assoc($rows)){
-    if($row['order_status'] == "Menunggu"){
-        // COD boleh langsung, Transfer/DP harus sudah dibayar
-        if($row['payment_method'] == "COD" || $row['payment_status'] != "belum bayar"){
-            $collected = $collected + $row['qty'];
-            $shops[$row['user_id']] = true;
-        } else{
-            $unpaid = $unpaid + $row['qty'];
-        }
-    } else if($row['item_status'] == "diteruskan"){
-        $collected = $collected + $row['qty'];
-        $shops[$row['user_id']] = true;
-        $processed = true;
-    }
-}
+$group = groupProgress($conn, $product['product_id']);
+$collected = $group['collected'];
+$unpaid = $group['unpaid'];
+$shops = $group['shops'];
+$processed = $group['processed'];
 $unit = e($product['unit']);
 $percent = (int) ($collected * 100 / max(1, $product['moq']));
 if($percent > 100){

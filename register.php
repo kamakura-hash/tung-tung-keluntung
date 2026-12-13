@@ -55,6 +55,8 @@ if($_SERVER['REQUEST_METHOD'] == "POST"){
     }
     if($address == ""){
         $errors['address'] = "Alamat harus diisi";
+    } else if(!inJabodetabek($address)){
+        $errors['address'] = "Alamat harus di wilayah Jabodetabek";
     }
     if(count($errors) == 0){
         $document = saveUpload("document", "doc_" . $phone, true);
@@ -102,7 +104,7 @@ include "includes/header.php";
                 <input type="text" id="business_name" name="business_name" value="<?= e($businessName) ?>">
                 <?php showError($errors, "business_name"); ?>
                 <label for="address">Alamat</label>
-                <textarea id="address" name="address"><?= e($address) ?></textarea>
+                <textarea id="address" name="address" placeholder="Jl. Melati 1, Tebet, Jakarta"><?= e($address) ?></textarea>
                 <?php showError($errors, "address"); ?>
                 <label for="document">Dokumen Verifikasi (NPWP untuk korporasi dan yayasan, NIB/KTP untuk toko)</label>
                 <input type="file" id="document" name="document">

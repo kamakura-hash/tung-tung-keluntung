@@ -26,7 +26,7 @@ while($row = mysqli_fetch_assoc($result)){
         $perStatus[$status] = 0;
     }
     $perStatus[$status]++;
-    if($status != "Menunggu" && $status != "Tidak diproses"){
+    if($status != "Menunggu" && $status != "Tidak diproses" && $status != "Dibatalkan"){
         $transactionValue = $transactionValue + $row['total'];
     }
 }

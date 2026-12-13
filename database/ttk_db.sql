@@ -33,7 +33,8 @@ CREATE TABLE categories (
     category_id INT AUTO_INCREMENT PRIMARY KEY,
     category_name VARCHAR(50) NOT NULL,
     image VARCHAR(100) NOT NULL,
-    requires_prepay INT NOT NULL DEFAULT 0
+    requires_prepay INT NOT NULL DEFAULT 0,
+    allow_dp INT NOT NULL DEFAULT 1
 );
 
 CREATE TABLE schedules (
@@ -122,6 +123,9 @@ INSERT INTO categories (category_name, image, requires_prepay) VALUES
 ('Bumbu Dapur', 'bumbu-dapur.png', 0),
 ('Tisu & Snack', 'tisu-snack.png', 0),
 ('Deterjen & Sabun', 'deterjen-sabun.png', 0);
+
+-- Mi Instan & Beras serta Minyak Goreng & Air Minum tidak bisa DP 30%
+UPDATE categories SET allow_dp = 0 WHERE category_id IN (1, 2);
 
 INSERT INTO schedules (category_id, day_name) VALUES
 (2, 'Monday'), (1, 'Tuesday'), (3, 'Wednesday'), (4, 'Thursday'), (5, 'Friday'), (6, 'Saturday'), (7, 'Sunday');

@@ -13,7 +13,7 @@ $today = date("l");
 $isOpen = date("H") < $deadlineHour;
 
 // produk yang kategorinya dibuka hari ini
-$result = mysqli_query($conn, "SELECT products.*, categories.category_name, categories.requires_prepay FROM products
+$result = mysqli_query($conn, "SELECT products.*, categories.category_name, categories.requires_prepay, categories.allow_dp FROM products
     JOIN categories ON products.category_id = categories.category_id
     JOIN schedules ON categories.category_id = schedules.category_id
     WHERE schedules.day_name = '$today' ORDER BY categories.category_name ASC, products.brand ASC");
@@ -37,6 +37,8 @@ foreach($products as $product){
     $id = $product['product_id'];
     if(isset($cart[$id])){
         $product['qty'] = $cart[$id];
+        $product['normal_price'] = $product['price'];
+        $product['price'] = unitPrice($product['price'], $cart[$id]);
         $rows[] = $product;
         $kept[$id] = $cart[$id];
         $totalQty = $totalQty + $cart[$id];
@@ -47,6 +49,17 @@ if(count($kept) > 0){
     $_SESSION['cart'] = $kept;
 } else{
     unset($_SESSION['cart']);
+}
+// DP 30% hanya kalau semua kategori di keranjang mengizinkan
+$noDp = array();
+foreach($rows as $row){
+    if($row['allow_dp'] == 0){
+        $noDp[$row['category_id']] = $row['category_name'];
+    }
+}
+$methods = array("COD" => "COD (bayar di tempat)", "Transfer" => "Transfer penuh");
+if(count($noDp) == 0){
+    $methods['DP'] = "DP 30%";
 }
 if(isset($_SESSION['cart_error'])){
     $error = $_SESSION['cart_error'];
@@ -75,7 +88,9 @@ if($_SERVER['REQUEST_METHOD'] == "POST" && $isOpen){
             $error = "Keranjang masih kosong";
         } else if($address == ""){
             $error = "Alamat pengiriman harus diisi";
-        } else if($method != "COD" && $method != "Transfer" && $method != "DP"){
+        } else if(!inJabodetabek($address)){
+            $error = "Alamat di luar Jabodetabek, pesanan tidak bisa dibuat";
+        } else if(!isset($methods[$method])){
             $error = "Pilih cara pembayaran";
         } else if($needPrepay && $method == "COD"){
             $error = "Pesanan berisi rokok wajib Transfer atau DP";
@@ -102,16 +117,18 @@ if($_SERVER['REQUEST_METHOD'] == "POST" && $isOpen){
         exit();
     }
 }
+// halaman kosong sudah menjelaskan sendiri, tidak perlu pesan merah di atasnya
+if(count($rows) == 0){
+    $error = "";
+}
 include "includes/header.php";
 ?>
-        <div class="cart-heading">
-            <h1>Keranjang</h1>
-            <p><a href="index.php">Beranda</a> / Keranjang</p>
-        </div>
         <?php if(count($rows) == 0){ ?>
-            <div class="card cart-empty">
-                <p>Keranjang masih kosong. Tambahkan produk yang dijual hari <?= dayName($today) ?>.</p>
-                <a class="btn btn-primary" href="index.php#produk-hari-ini">Lihat Produk Hari Ini</a>
+            <div class="cart-empty">
+                <img src="assets/img/keranjang-kosong.svg" alt="">
+                <h1>Keranjang masih kosong</h1>
+                <p>Tambahkan produk yang dijual hari <?= dayName($today) ?>, lalu gabung bersama toko lain.</p>
+                <a href="index.php#produk-hari-ini">Lihat produk hari ini</a>
             </div>
         <?php } else{ ?>
             <div class="cart-layout">
@@ -139,7 +156,13 @@ include "includes/header.php";
                                             </div>
                                         </div>
                                     </td>
-                                    <td><?= rupiah($row['price']) ?></td>
+                                    <td>
+                                        <?= rupiah($row['price']) ?>
+                                        <?php if($row['price'] < $row['normal_price']){ ?>
+                                            <del class="cart-note"><?= rupiah($row['normal_price']) ?></del>
+                                            <span class="pack-save">Harga paket</span>
+                                        <?php } ?>
+                                    </td>
                                     <td>
                                         <div class="cart-qty">
                                             <button type="submit" name="minus" value="<?= $id ?>" title="Kurangi">&minus;</button>
@@ -157,6 +180,51 @@ include "includes/header.php";
                         <a class="btn btn-outline" href="index.php#produk-hari-ini">Tambah Produk Lain</a>
                         <button type="submit" class="cart-clear" name="clear" value="1" onclick="return confirm('Kosongkan keranjang?')">Kosongkan Keranjang</button>
                     </div>
+                    <h2 class="cart-progress-title">Pesanan gabungan hari ini</h2>
+                    <div class="cart-progress-list">
+                        <?php foreach($rows as $row){ ?>
+                            <?php
+                            $group = groupProgress($conn, $row['product_id']);
+                            $collected = $group['collected'];
+                            $target = max(1, $row['moq']);
+                            $unit = e($row['unit']);
+                            $percent = min(100, (int) ($collected * 100 / $target));
+                            // bagian pesananmu di ujung bar, tidak boleh melewati 100%
+                            $mine = min(100 - $percent, (int) ($row['qty'] * 100 / $target));
+                            $remaining = $row['moq'] - $collected;
+                            $done = $remaining <= 0;
+                            if($group['processed']){
+                                $badge = "Diteruskan";
+                                $message = "Sudah diteruskan ke distributor.";
+                            } else if($done){
+                                $badge = "Tercapai";
+                                $message = "Target terpenuhi, diproses setelah jam " . $deadlineHour . ".00.";
+                            } else if($row['qty'] >= $remaining){
+                                $badge = "Kurang " . $remaining . " " . $row['unit'];
+                                $message = "Pesananmu (" . $row['qty'] . " " . $unit . ") sudah cukup untuk memenuhi target.";
+                            } else{
+                                $badge = "Kurang " . $remaining . " " . $row['unit'];
+                                $message = "Dengan pesananmu (" . $row['qty'] . " " . $unit . "), tinggal " . ($remaining - $row['qty']) . " " . $unit . " lagi.";
+                            }
+                            ?>
+                            <div class="card cart-progress">
+                                <div class="cart-progress-head">
+                                    <b><?= e($row['brand']) ?> <?= e($row['product_name']) ?></b>
+                                    <span class="progress-badge<?php if($done){ echo " progress-ok"; } ?>"><?= e($badge) ?></span>
+                                </div>
+                                <p class="cart-progress-count"><b><?= $collected ?></b> / <?= $row['moq'] ?> <?= $unit ?> terkumpul</p>
+                                <div class="progress-track">
+                                    <div class="progress-fill<?php if($done){ echo " progress-fill-ok"; } ?>" style="width: <?= $percent ?>%"></div>
+                                    <div class="cart-progress-mine" style="width: <?= $mine ?>%"></div>
+                                </div>
+                                <p class="cart-note"><?= $percent ?>% terkumpul. <?= $message ?></p>
+                                <?php if($group['unpaid'] > 0){ ?>
+                                    <p class="cart-note"><?= $group['unpaid'] ?> <?= $unit ?> lagi menunggu pembayaran.</p>
+                                <?php } ?>
+                            </div>
+                        <?php } ?>
+                    </div>
+                    <p class="cart-note">Bagian oranye muda adalah pesananmu. Transfer dan DP baru dihitung setelah pembayaran diverifikasi.</p>
                 </form>
                 <div class="card cart-summary">
                     <h3>Ringkasan Pesanan</h3>
@@ -169,8 +237,12 @@ include "includes/header.php";
                         <form method="post" action="order.php" onsubmit="return confirm('Kirim pesanan ini?')">
                             <label for="address">Alamat Pengiriman</label>
                             <textarea id="address" name="address"><?= e($address) ?></textarea>
+                            <p class="cart-note address-note">Khusus Jabodetabek. Contoh: Jl. Melati 1, Tebet, Jakarta</p>
                             <label for="payment_method">Cara Pembayaran</label>
-                            <?php dropdownBox("payment_method", array("COD" => "COD (bayar di tempat)", "Transfer" => "Transfer penuh", "DP" => "DP 30%")); ?>
+                            <?php dropdownBox("payment_method", $methods); ?>
+                            <?php if(count($noDp) > 0){ ?>
+                                <p class="cart-note cart-dp-note">DP 30% tidak tersedia karena keranjang berisi produk <?= e(implode(" dan ", $noDp)) ?>.</p>
+                            <?php } ?>
                             <button type="submit" class="btn btn-primary cart-button">Buat Pesanan</button>
                         </form>
                         <p class="cart-note">Pesan sebelum jam <?= $deadlineHour ?>.00 hari ini.</p>

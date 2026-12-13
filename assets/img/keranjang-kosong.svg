@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" width="600" height="400">
+  <!-- goresan dibuat agak kasar seperti krayon -->
+  <filter id="krayon" x="-5%" y="-5%" width="110%" height="110%">
+    <feTurbulence type="fractalNoise" baseFrequency="0.09" numOctaves="2" seed="7"/>
+    <feDisplacementMap in="SourceGraphic" scale="5"/>
+  </filter>
+  <g filter="url(#krayon)">
+    <!-- warna -->
+    <path d="M178 108 C150 150 128 205 134 258 C140 300 175 308 212 306 C262 304 280 285 278 242 C276 196 252 140 232 108 Z" fill="#ff862f"/>
+    <path d="M178 108 C160 135 145 165 138 195 C170 215 232 212 266 190 C256 160 244 130 232 108 Z" fill="#ffd23f"/>
+    <path d="M178 108 L160 70 C185 88 190 62 207 76 C222 58 230 88 254 72 L232 108 Z" fill="#ffd23f"/>
+    <path d="M362 214 C420 196 500 204 548 228 C540 280 520 312 470 318 C420 322 385 300 372 268 Z" fill="#bcd7ee"/>
+
+    <g fill="none" stroke="#1f2430" stroke-width="5" stroke-linecap="round" stroke-linejoin="round">
+      <!-- karung: ikatan atas dan badan -->
+      <path d="M178 108 L160 70 C185 88 190 62 207 76 C222 58 230 88 254 72 L232 108"/>
+      <path d="M176 110 C196 116 216 116 235 108"/>
+      <path d="M178 108 C150 150 128 205 134 258 C140 300 175 308 212 306 C262 304 280 285 278 242 C276 196 252 140 232 108"/>
+
+      <!-- muka menunggu -->
+      <path d="M170 178 q11 -7 22 0 M222 178 q11 -7 22 0"/>
+      <circle cx="182" cy="188" r="4" fill="#1f2430"/>
+      <circle cx="234" cy="188" r="4" fill="#1f2430"/>
+      <path d="M196 222 q12 -6 26 1"/>
+
+      <!-- tangan menopang dagu dan tangan santai -->
+      <path d="M270 226 C305 250 305 268 278 272 C255 262 240 250 232 236"/>
+      <path d="M224 232 q10 -6 14 6"/>
+      <path d="M140 228 C112 250 104 278 118 300"/>
+
+      <!-- peti tempat duduk -->
+      <path d="M128 308 L286 306 L282 366 L134 368 Z"/>
+      <path d="M132 328 L284 326 M133 348 L283 346" stroke-width="3"/>
+
+      <!-- kaki -->
+      <path d="M180 306 C150 318 112 318 108 366 L86 368"/>
+      <path d="M232 306 C270 300 322 306 318 366 L342 364"/>
+
+      <!-- troli kosong -->
+      <path d="M352 158 L378 160 L408 290 L506 288"/>
+      <path d="M385 190 L540 194 L512 268 L402 268"/>
+      <path d="M426 192 L432 268 M464 193 L464 268 M502 194 L494 267" stroke-width="3"/>
+      <path d="M393 228 L528 230" stroke-width="3"/>
+      <circle cx="416" cy="340" r="18"/>
+      <circle cx="496" cy="338" r="18"/>
+      <path d="M408 290 L416 322 M506 288 L496 320"/>
+
+      <!-- lalat lewat -->
+      <path d="M452 176 C440 140 505 150 490 120 C478 98 448 112 462 128 C478 142 520 120 512 92" stroke-width="3" stroke-dasharray="5 10"/>
+      <ellipse cx="516" cy="80" rx="10" ry="7" fill="#1f2430"/>
+      <path d="M512 74 q-12 -18 -2 -18 q8 2 6 18 M522 75 q12 -16 17 -8 q2 8 -14 13" stroke-width="3"/>
+    </g>
+
+    <!-- lantai -->
+    <path d="M55 370 C170 364 300 376 420 366 C480 362 530 372 565 367 M90 379 C200 374 280 383 380 376 M330 372 L545 376" fill="none" stroke="#1f2430" stroke-width="6" stroke-linecap="round"/>
+  </g>
+</svg>

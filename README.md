@@ -32,6 +32,6 @@ Pemesanan dibuka jam 00.00 dan ditutup (close order) jam 15.00 setiap hari.
 2. Admin memverifikasi akun. Anggota membayar membership, Admin mengaktifkan.
 3. Anggota memesan produk yang dibuka hari itu. Transfer/DP diverifikasi Admin.
 4. Admin menekan "Proses Pesanan": produk yang memenuhi MOQ diteruskan.
-5. Distributor menyiapkan barang. Di bawah 50 kg lewat 3PL, selebihnya truk.
-6. 3PL/distributor mengirim sampai Tiba. Anggota menerima dan bisa melapor.
+5. Distributor menyiapkan barang lalu mengirimnya ke depo TTK.
+6. Kurir ekspedisi (akun 3PL) mengambil semua barang di depo dan mengantar multidrop sampai Tiba. Anggota menerima dan bisa melapor.
 7. Distributor menangani laporan, Admin melihat rekap.

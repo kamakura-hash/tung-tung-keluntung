@@ -13,6 +13,32 @@ if(isset($_GET['message'])){
     }
 }
 
+// boleh batal selama pesanan gabungan belum ditutup dan belum ada uang yang dikirim
+function canCancel($conn, $order){
+    global $deadlineHour;
+    if($order['status'] != "Menunggu" || $order['payment_status'] != "belum bayar"){
+        return false;
+    }
+    if($order['order_date'] != date("Y-m-d") || date("H") >= $deadlineHour){
+        return false;
+    }
+    $orderId = (int) $order['order_id'];
+    $result = mysqli_query($conn, "SELECT payment_id FROM payments WHERE order_id = $orderId AND status = 'pending'");
+    return mysqli_num_rows($result) == 0;
+}
+
+// batalkan pesanan sendiri
+if($_SERVER['REQUEST_METHOD'] == "POST" && isset($_POST['cancel_id'])){
+    $orderId = (int) $_POST['cancel_id'];
+    $order = mysqli_fetch_assoc(mysqli_query($conn, "SELECT * FROM orders WHERE order_id = $orderId AND user_id = $userId"));
+    if($order && canCancel($conn, $order)){
+        mysqli_query($conn, "UPDATE orders SET status = 'Dibatalkan' WHERE order_id = $orderId");
+        $success = "Pesanan #" . $orderId . " dibatalkan.";
+    } else{
+        $error = "Pesanan ini sudah tidak bisa dibatalkan";
+    }
+}
+
 // konfirmasi barang diterima
 if($_SERVER['REQUEST_METHOD'] == "POST" && isset($_POST['receive_id'])){
     $orderId = (int) $_POST['receive_id'];
@@ -47,52 +73,263 @@ if($_SERVER['REQUEST_METHOD'] == "POST" && isset($_POST['item_id'])){
     }
 }
 
-$orders = mysqli_query($conn, "SELECT * FROM orders WHERE user_id = $userId ORDER BY order_id DESC");
+// semua pesanan milik member, yang terbaru paling atas
+$orders = array();
+$result = mysqli_query($conn, "SELECT * FROM orders WHERE user_id = $userId ORDER BY order_id DESC");
+while($row = mysqli_fetch_assoc($result)){
+    $orders[] = $row;
+}
+
+// pesanan yang sedang dilihat
+$selectedId = 0;
+if(isset($_GET['order_id'])){
+    $selectedId = (int) $_GET['order_id'];
+}
+if(isset($_GET['report'])){
+    $selectedId = (int) $_GET['report'];
+}
+$order = null;
+$options = array();
+foreach($orders as $row){
+    $time = strtotime($row['order_date']);
+    $options[$row['order_id']] = "#" . $row['order_id'] . " - " . date("j", $time) . " " . monthName(date("F", $time)) . " - " . $row['status'];
+    if($order == null || $row['order_id'] == $selectedId){
+        $order = $row;
+    }
+}
+
+function dateText($date){
+    $time = strtotime($date);
+    return date("j", $time) . " " . monthName(date("F", $time)) . " " . date("Y", $time);
+}
+
+$hideTitle = true;
 include "includes/header.php";
 ?>
-        <?php if(mysqli_num_rows($orders) == 0){ ?>
+        <div class="track">
+        <?php if($order == null){ ?>
             <div class="card empty-orders">
                 <img src="assets/img/kosong-pesanan.png" alt="">
                 <h2>Belum ada pesanan</h2>
                 <p>Setelah kamu memesan, status pembayaran dan pengiriman pesananmu muncul di sini.</p>
             </div>
         <?php } else{ ?>
-        <div class="table-card">
-            <table>
-                <tr><th>No</th><th>Tanggal</th><th>Barang</th><th>Total</th><th>Pembayaran</th><th>Status</th><th>Aksi</th></tr>
-                <?php while($order = mysqli_fetch_assoc($orders)){ ?>
+            <?php
+            $orderId = $order['order_id'];
+            $status = $order['status'];
+            $stopped = $status == "Dibatalkan" || $status == "Tidak diproses";
+            $waiting = mysqli_num_rows(mysqli_query($conn, "SELECT payment_id FROM payments WHERE order_id = $orderId AND status = 'pending'")) > 0;
+            $user = mysqli_fetch_assoc(mysqli_query($conn, "SELECT name, phone, business_name FROM users WHERE user_id = $userId"));
+
+            // urutan status dari dipesan sampai diterima
+            $flow = array("Menunggu", "Diteruskan", "Disiapkan", "Di Depo", "Dikirim", "Tiba", "Diterima");
+            $step = 0;
+            for($i = 0; $i < count($flow); $i++){
+                if($flow[$i] == $status){
+                    $step = $i;
+                }
+            }
+            // bar di atas hanya punya 5 titik
+            $barSteps = array("Dipesan", "Diteruskan", "Di Depo", "Dikirim", "Diterima");
+            $barLevels = array(1, 2, 2, 3, 4, 4, 5);
+            $level = $barLevels[$step];
+            $timeline = array(
+                array("Pesanan dibuat", "Menunggu digabung dengan pesanan toko lain."),
+                array("Diteruskan ke distributor", "MOQ tercapai, pesanan dikirim ke distributor."),
+                array("Disiapkan", "Distributor sedang menyiapkan barang."),
+                array("Di depo TTK", "Barang sudah di depo, menunggu diambil kurir ekspedisi."),
+                array("Dikirim", "Kurir mengantar ke beberapa toko sekaligus, termasuk tokomu."),
+                array("Tiba", "Barang sampai, periksa lalu tekan Terima Barang."),
+                array("Diterima", "Barang sudah kamu terima.")
+            );
+            if($status == "Dibatalkan"){
+                $timeline = array($timeline[0], array("Dibatalkan", "Pesanan ini kamu batalkan."));
+                $step = 1;
+            } else if($status == "Tidak diproses"){
+                $timeline = array($timeline[0], array("Tidak diproses", "MOQ atau pembayaran tidak terpenuhi."));
+                $step = 1;
+            }
+
+            $badgeClass = "";
+            if($stopped){
+                $badgeClass = " track-badge-off";
+            } else if($status == "Diterima"){
+                $badgeClass = " track-badge-done";
+            }
+            $methodNames = array("COD" => "COD (bayar di tempat)", "Transfer" => "Transfer penuh", "DP" => "DP 30%");
+            ?>
+            <?php if(count($orders) > 1){ ?>
+                <div class="card">
+                    <h3>Cari Pesanan</h3>
+                    <form method="get" action="dashboard.php" class="track-find">
+                        <?php dropdownBox("order_id", $options, $orderId); ?>
+                        <button type="submit" class="btn btn-primary">Lihat Pesanan</button>
+                    </form>
+                </div>
+            <?php } ?>
+
+            <div class="card track-order">
+                <div>
+                    <h2>Pesanan #<?= $orderId ?> <span class="track-badge<?= $badgeClass ?>"><?= e($status) ?></span></h2>
+                    <p class="track-muted">Dibuat pada <?= dateText($order['order_date']) ?></p>
+                </div>
+                <div class="track-actions">
+                    <?php if($order['payment_method'] != "COD" && $order['payment_status'] == "belum bayar" && $status == "Menunggu"){ ?>
+                        <a class="btn btn-primary btn-sm" href="payment.php?order_id=<?= $orderId ?>">Bayar</a>
+                    <?php } ?>
+                    <?php if(canCancel($conn, $order)){ ?>
+                        <form method="post" action="dashboard.php?order_id=<?= $orderId ?>" onsubmit="return confirm('Batalkan pesanan #<?= $orderId ?>?')">
+                            <input type="hidden" name="cancel_id" value="<?= $orderId ?>">
+                            <button type="submit" class="btn btn-outline btn-sm btn-cancel">Batalkan</button>
+                        </form>
+                    <?php } ?>
+                    <?php if($status == "Tiba"){ ?>
+                        <form method="post" action="dashboard.php?order_id=<?= $orderId ?>" onsubmit="return confirm('Barang sudah diperiksa dan diterima?')">
+                            <input type="hidden" name="receive_id" value="<?= $orderId ?>">
+                            <button type="submit" class="btn btn-primary btn-sm">Terima Barang</button>
+                        </form>
+                    <?php } ?>
+                    <?php if($status == "Diterima"){ ?>
+                        <a class="btn btn-outline btn-sm" href="dashboard.php?report=<?= $orderId ?>">Lapor Masalah</a>
+                    <?php } ?>
+                </div>
+            </div>
+
+            <?php if(!$stopped){ ?>
+                <div class="card">
+                    <h3>Progres Pesanan</h3>
+                    <div class="track-bar"><div style="width: <?= $level * 20 ?>%"></div></div>
+                    <div class="track-steps">
+                        <?php for($i = 0; $i < count($barSteps); $i++){ ?>
+                            <div>
+                                <span class="track-dot<?php if($i < $level){ echo " track-dot-done"; } ?>"><?= $i < $level ? "&#10003;" : $i + 1 ?></span>
+                                <b><?= $barSteps[$i] ?></b>
+                            </div>
+                        <?php } ?>
+                    </div>
+                </div>
+            <?php } ?>
+
+            <?php if(!$stopped){ ?>
+                <div class="card">
+                    <h3>Lacak Pengiriman</h3>
+                    <?php if(inJabodetabek($order['address'])){ ?>
+                        <?php
+                        // Google Maps: rute saat diantar kurir, selain itu satu titik
+                        if($status == "Dikirim"){
+                            $place = "Diantar kurir dari depo ke tokomu";
+                            $map = "saddr=" . urlencode($depot) . "&daddr=" . urlencode($order['address']);
+                        } else if($status == "Tiba" || $status == "Diterima"){
+                            $place = "Sudah sampai di tokomu";
+                            $map = "q=" . urlencode($order['address']);
+                        } else if($status == "Di Depo"){
+                            $place = "Di depo TTK, menunggu kurir";
+                            $map = "q=" . urlencode($depot);
+                        } else{
+                            $place = "Masih di distributor, nanti singgah di depo TTK";
+                            $map = "q=" . urlencode($depot);
+                        }
+                        ?>
+                        <p class="track-place"><b><?= $place ?></b></p>
+                        <p class="track-muted">Depo: <?= e($depot) ?></p>
+                        <p class="track-muted">Ke: <?= e($order['address']) ?></p>
+                        <iframe class="track-map" src="https://maps.google.com/maps?<?= e($map) ?>&output=embed" title="Peta pengiriman pesanan #<?= $orderId ?>" loading="lazy"></iframe>
+                        <p class="track-muted">Posisi diperkirakan dari status pesanan, bukan lokasi kurir secara langsung.</p>
+                    <?php } else{ ?>
+                        <p class="track-muted">Peta pelacakan hanya tersedia untuk alamat di Jabodetabek.</p>
+                    <?php } ?>
+                </div>
+            <?php } ?>
+
+            <div class="card">
+                <h3>Riwayat Pesanan</h3>
+                <?php for($i = 0; $i < count($timeline); $i++){ ?>
                     <?php
-                    $orderId = $order['order_id'];
-                    $waiting = mysqli_num_rows(mysqli_query($conn, "SELECT payment_id FROM payments WHERE order_id = $orderId AND status = 'pending'")) > 0;
+                    $last = $i == count($timeline) - 1;
+                    $dotClass = $i <= $step ? " track-dot-done" : "";
+                    if($stopped && $i == 1){
+                        $dotClass = " track-dot-off";
+                    }
                     ?>
-                    <tr>
-                        <td>#<?= $orderId ?></td>
-                        <td><?= e($order['order_date']) ?></td>
-                        <td><?php include "includes/order_items.php"; ?></td>
-                        <td><?= rupiah($order['total']) ?></td>
-                        <td>
-                            <?= e($order['payment_method']) ?> - <?= e($order['payment_status']) ?>
-                            <?php if($waiting){ echo "<br>(menunggu verifikasi)"; } ?>
-                        </td>
-                        <td><span class="status-text"><?= e($order['status']) ?></span></td>
-                        <td>
-                            <?php if($order['payment_method'] != "COD" && $order['payment_status'] == "belum bayar" && $order['status'] == "Menunggu"){ ?>
-                                <a class="btn btn-outline btn-sm" href="payment.php?order_id=<?= $orderId ?>">Bayar</a>
+                    <div class="track-line">
+                        <div class="track-mark">
+                            <span class="track-dot<?= $dotClass ?>"><?php if($stopped && $i == 1){ echo "&times;"; } else if($i <= $step){ echo "&#10003;"; } else{ echo $i + 1; } ?></span>
+                            <?php if(!$last){ ?>
+                                <div class="track-stem<?php if($i < $step){ echo " track-stem-done"; } ?>"></div>
                             <?php } ?>
-                            <?php if($order['status'] == "Tiba"){ ?>
-                                <form method="post" action="dashboard.php" onsubmit="return confirm('Barang sudah diperiksa dan diterima?')">
-                                    <input type="hidden" name="receive_id" value="<?= $orderId ?>">
-                                    <button type="submit" class="btn btn-primary btn-sm">Terima Barang</button>
-                                </form>
+                        </div>
+                        <div class="track-text">
+                            <b><?= $timeline[$i][0] ?></b>
+                            <?php if($i == $step && !$last){ ?><span class="track-now">Sekarang</span><?php } ?>
+                            <p><?= $timeline[$i][1] ?></p>
+                            <?php if($i == 0){ ?>
+                                <small><?= dateText($order['order_date']) ?></small>
+                            <?php } else if($i == 6 && $order['received_date'] != ""){ ?>
+                                <small><?= dateText($order['received_date']) ?></small>
                             <?php } ?>
-                            <?php if($order['status'] == "Diterima"){ ?>
-                                <a class="btn btn-outline btn-sm" href="dashboard.php?report=<?= $orderId ?>">Lapor Masalah</a>
-                            <?php } ?>
-                        </td>
-                    </tr>
+                        </div>
+                    </div>
                 <?php } ?>
-            </table>
-        </div>
+            </div>
+
+            <div class="card">
+                <h3>Barang Pesanan</h3>
+                <?php
+                $items = mysqli_query($conn, "SELECT order_items.*, products.brand, products.product_name, products.unit, products.image FROM order_items
+                    JOIN products ON order_items.product_id = products.product_id WHERE order_items.order_id = $orderId");
+                $itemCount = mysqli_num_rows($items);
+                ?>
+                <?php while($item = mysqli_fetch_assoc($items)){ ?>
+                    <div class="track-item">
+                        <img src="assets/img/produk/<?= e($item['image']) ?>" alt="">
+                        <div class="track-item-name">
+                            <b><?= e($item['brand']) ?> <?= e($item['product_name']) ?></b>
+                            <p class="track-muted">Jumlah: <?= $item['qty'] ?> <?= e($item['unit']) ?></p>
+                            <?php if($item['status'] == "batal"){ ?>
+                                <p class="status-text">Tidak diproses: MOQ atau pembayaran tidak terpenuhi</p>
+                            <?php } ?>
+                        </div>
+                        <div class="track-price">
+                            <b><?= rupiah($item['price']) ?></b>
+                            <p class="track-muted"><?= rupiah($item['price'] * $item['qty']) ?> total</p>
+                        </div>
+                    </div>
+                <?php } ?>
+                <div class="track-total">
+                    <span><?= $itemCount ?> jenis barang</span>
+                    <b>Total: <?= rupiah($order['total']) ?></b>
+                </div>
+            </div>
+
+            <div class="track-two">
+                <div class="card">
+                    <h3>Alamat Pengiriman</h3>
+                    <p><b><?= e($user['business_name']) ?></b></p>
+                    <p><?= e($user['name']) ?></p>
+                    <p><?= e($order['address']) ?></p>
+                    <p class="track-muted"><?= e($user['phone']) ?></p>
+                    <p class="track-muted">Cara kirim: kurir ekspedisi dari depo TTK</p>
+                </div>
+                <div class="card">
+                    <h3>Pembayaran</h3>
+                    <p><b><?= e($methodNames[$order['payment_method']]) ?></b></p>
+                    <p>Status: <?= e($order['payment_status']) ?></p>
+                    <?php if($waiting){ ?>
+                        <p class="status-text">Menunggu verifikasi Admin</p>
+                    <?php } ?>
+                    <?php if($order['payment_method'] == "DP"){ ?>
+                        <p class="track-muted">DP: <?= rupiah($order['total'] * 30 / 100) ?></p>
+                    <?php } ?>
+                    <p class="track-muted">Total: <?= rupiah($order['total']) ?></p>
+                </div>
+            </div>
+
+            <div class="card track-help">
+                <h3>Butuh bantuan dengan pesananmu?</h3>
+                <p class="track-muted">Lihat cara belanja atau tambah pesanan baru.</p>
+                <a class="btn btn-outline btn-sm" href="bantuan.php">Buka Bantuan</a>
+                <a class="btn btn-outline btn-sm" href="index.php#produk-hari-ini">Pesan Lagi</a>
+            </div>
         <?php } ?>
 
         <?php if(isset($_GET['report'])){ ?>
@@ -150,4 +387,5 @@ include "includes/header.php";
                 </table>
             </div>
         <?php } ?>
+        </div>
 <?php include "includes/footer.php"; ?>

@@ -23,8 +23,8 @@
 
                     <h3 class="footer-gap">Metode Pengiriman</h3>
                     <div class="footer-badges">
-                        <span>Kargo (3PL)</span>
-                        <span>Truk Distributor</span>
+                        <span>Kurir Ekspedisi</span>
+                        <span>Lewat Depo TTK</span>
                     </div>
                 </div>
                 <div>

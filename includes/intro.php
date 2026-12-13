@@ -17,7 +17,7 @@ $introPackages = membershipPackages();
                 <div id="introPage1">
                     <h2>Mengapa belanja grosir lewat Tung Tung Keluntung?</h2>
                     <div class="intro-grid">
-                        <div>
+                        <div class="intro-item">
                             <div class="intro-art intro-art-light">
                                 <p class="intro-art-title">Belanja grosir tanpa harus beli partai besar</p>
                                 <?php if($introProduct){ ?>
@@ -32,24 +32,24 @@ $introPackages = membershipPackages();
                             <h3>Gabung Pesanan Penuhi MOQ</h3>
                             <p>Pesanan anggota digabung sesuai jadwal kategori harian untuk memenuhi MOQ distributor.</p>
                         </div>
-                        <div>
+                        <div class="intro-item">
                             <div class="intro-art intro-art-photo">
                                 <p class="intro-art-title">Cek stok, harga &amp; jadwal kategori 24 jam</p>
                             </div>
                             <h3>Katalog Transparan</h3>
                             <p>Tamu bebas cek harga dan stok. Daftar, verifikasi usaha, lalu aktifkan membership untuk checkout.</p>
                         </div>
-                        <div>
+                        <div class="intro-item">
                             <div class="intro-art intro-art-orange">
                                 <p class="intro-art-title">Pembayaran fleksibel &amp; kirim terlacak</p>
                                 <div class="intro-mock">
-                                    <p><b>Lacak Kirim</b> <span class="intro-tag intro-tag-green">Kargo 3PL</span></p>
+                                    <p><b>Lacak Kirim</b> <span class="intro-tag intro-tag-green">Multidrop</span></p>
                                     <p><b>Contoh pesanan &bull; COD</b></p>
                                     <p>Disiapkan &rarr; <b>Dikirim</b> &rarr; Tiba</p>
                                 </div>
                             </div>
-                            <h3>COD, Transfer &amp; Kargo 3PL</h3>
-                            <p>Bayar COD, transfer, atau DP 30%. Dikirim kargo 3PL atau truk distributor.</p>
+                            <h3>COD, Transfer &amp; Kurir</h3>
+                            <p>Bayar COD, transfer, atau DP 30%. Diantar kurir ekspedisi dari depo TTK.</p>
                         </div>
                     </div>
                 </div>
@@ -79,7 +79,7 @@ $introPackages = membershipPackages();
                         <span class="intro-dot intro-dot-active" id="introDot1" onclick="showIntro(1)"></span>
                         <span class="intro-dot" id="introDot2" onclick="showIntro(2)"></span>
                     </div>
-                    <button type="button" class="btn btn-primary" onclick="closeIntro()">Masuk ke Beranda TTK &#8594;</button>
+                    <button type="button" class="intro-enter" onclick="closeIntro()">Masuk ke Beranda TTK</button>
                 </div>
             </div>
         </div>

@@ -102,7 +102,7 @@ include "includes/header.php";
                     <span><i class="lp-check">&#10003;</i>COD, Transfer, DP 30%</span>
                 </div>
                 <div class="lp-cta-row">
-                    <a class="lp-btn lp-btn-primary" href="register.php">Daftar Sekarang <span>&rarr;</span></a>
+                    <a class="lp-btn lp-btn-primary" href="register.php">Daftar Sekarang</a>
                     <a class="lp-btn lp-btn-outline" href="#membership">Lihat Paket Membership</a>
                 </div>
                 <div class="lp-info-bar">
@@ -170,7 +170,6 @@ include "includes/header.php";
         <section class="lp-section" id="jadwal">
             <div class="lp-wrap">
                 <div class="lp-head">
-                    <span class="lp-eyebrow">Jadwal belanja</span>
                     <h2 class="lp-h2">Setiap hari, satu kategori dibuka</h2>
                     <p class="lp-sub"><?= e(dayName($today)) ?>, <?= e(date("j")) ?> <?= e(monthName(date("F"))) ?> <?= e(date("Y")) ?> &middot; Jam <?= e(date("H.i")) ?> WIB. Daftar akun untuk ikut pemesanan terjadwal.</p>
                 </div>
@@ -196,7 +195,6 @@ include "includes/header.php";
         <section class="lp-section" id="kenapa-ttk">
             <div class="lp-wrap">
                 <div class="lp-head">
-                    <span class="lp-eyebrow">Kenapa TTK</span>
                     <h2 class="lp-h2">Grosir yang terasa pas untuk toko kecil</h2>
                     <p class="lp-sub">Kamu pesan sesuai kebutuhan modal, kami gabungkan bersama anggota lain sampai memenuhi minimum order distributor.</p>
                 </div>
@@ -273,17 +271,10 @@ include "includes/header.php";
             <div class="lp-wrap">
                 <div class="lp-split">
                     <div class="lp-split-intro">
-                        <span class="lp-eyebrow">Ekosistem TTK</span>
                         <h2 class="lp-h2">Sistem kulakan terpadu untuk menjaga kelancaran stok usaha</h2>
                         <p class="lp-sub">Seluruh proses mulai dari pemantauan kuota MOQ, verifikasi pembayaran, pelacakan armada ekspedisi, hingga jaminan pelaporan kendala tercatat rapi dalam satu dashboard anggota.</p>
-                        <div class="lp-tags">
-                            <span>Progres MOQ Real-Time</span>
-                            <span>Lacak Pengiriman 4 Tahap</span>
-                            <span>Proteksi Komplain Barang</span>
-                            <span>Khusus Jabodetabek</span>
-                        </div>
                         <div class="lp-split-action">
-                            <a class="lp-btn lp-btn-primary" href="register.php">Daftar Akun Usaha <span>&rarr;</span></a>
+                            <a class="lp-btn lp-btn-primary" href="register.php">Daftar Akun Usaha</a>
                         </div>
                     </div>
                     <div class="lp-feature-grid">
@@ -292,7 +283,6 @@ include "includes/header.php";
                                 <span class="lp-icon-badge" aria-hidden="true">
                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"></polyline></svg>
                                 </span>
-                                <span class="lp-feature-chip">Transparan</span>
                             </div>
                             <h3>Pantau Kuota MOQ Langsung</h3>
                             <p>Cek berapa dus pesanan gabungan yang sudah terkumpul dari toko lain sebelum batas tutup order pukul <?= e($deadlineHour) ?>.00 WIB.</p>
@@ -302,7 +292,6 @@ include "includes/header.php";
                                 <span class="lp-icon-badge" aria-hidden="true">
                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg>
                                 </span>
-                                <span class="lp-feature-chip">4 Status</span>
                             </div>
                             <h3>Pelacakan Kirim Terstruktur</h3>
                             <p>Ikuti status pesanan dari <b>Menunggu</b>, <b>Disiapkan Distributor</b>, <b>Di Depo TTK</b>, sampai <b>Dikirim</b> ke lokasimu.</p>
@@ -312,7 +301,6 @@ include "includes/header.php";
                                 <span class="lp-icon-badge" aria-hidden="true">
                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path></svg>
                                 </span>
-                                <span class="lp-feature-chip">Aman</span>
                             </div>
                             <h3>Garansi Laporan Kendala</h3>
                             <p>Jika barang rusak atau jumlah tidak sesuai saat diterima, kirim laporan beserta bukti foto langsung ke distributor dari akunmu.</p>
@@ -322,7 +310,6 @@ include "includes/header.php";
                                 <span class="lp-icon-badge" aria-hidden="true">
                                     <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"></path><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"></path></svg>
                                 </span>
-                                <span class="lp-feature-chip">Resmi</span>
                             </div>
                             <h3>Komunitas Usaha Terverifikasi</h3>
                             <p>Hanya anggota berdokumen usaha valid yang dapat bergabung sehingga pesanan gabungan selalu kredibel dan tepat jadwal.</p>
@@ -333,7 +320,6 @@ include "includes/header.php";
                 <div class="lp-segment-block">
                     <div class="lp-segment-head">
                         <div>
-                            <span class="lp-eyebrow">Segmen anggota</span>
                             <h3 class="lp-h3">Siapa saja yang dapat mendaftar di TTK?</h3>
                         </div>
                         <p>Siapkan data penanggung jawab, alamat usaha di wilayah Jabodetabek, dan unggah dokumen usaha (.jpg, .png, atau .pdf maks. 2 MB).</p>
@@ -342,29 +328,26 @@ include "includes/header.php";
                         <a class="lp-segment-card" href="register.php">
                             <div class="lp-segment-top">
                                 <span class="lp-segment-num">01</span>
-                                <span class="lp-segment-pill">Ritel Harian</span>
                             </div>
                             <h4>Toko Kelontong &amp; Warung</h4>
                             <p>Restock sembako dan kebutuhan harian mulai 1 dus tanpa harus menyimpan stok berlebih di gudang toko.</p>
-                            <span class="lp-segment-link">Daftar sebagai Toko &rarr;</span>
+                            <span class="lp-segment-link">Daftar sebagai Toko</span>
                         </a>
                         <a class="lp-segment-card" href="register.php">
                             <div class="lp-segment-top">
                                 <span class="lp-segment-num">02</span>
-                                <span class="lp-segment-pill">Kebutuhan Kantor</span>
                             </div>
                             <h4>Korporasi &amp; Koperasi</h4>
                             <p>Penuhi pasokan pantry perusahaan, koperasi karyawan, atau katering bisnis dengan histori pesanan dan pembayaran tercatat.</p>
-                            <span class="lp-segment-link">Daftar sebagai Korporasi &rarr;</span>
+                            <span class="lp-segment-link">Daftar sebagai Korporasi</span>
                         </a>
                         <a class="lp-segment-card" href="register.php">
                             <div class="lp-segment-top">
                                 <span class="lp-segment-num">03</span>
-                                <span class="lp-segment-pill">Lembaga &amp; Sosial</span>
                             </div>
                             <h4>Yayasan &amp; Instansi</h4>
                             <p>Pengadaan beras, minyak, air minum, dan bahan pokok untuk asrama, sekolah, maupun program sosial secara hemat.</p>
-                            <span class="lp-segment-link">Daftar sebagai Yayasan &rarr;</span>
+                            <span class="lp-segment-link">Daftar sebagai Yayasan</span>
                         </a>
                     </div>
                 </div>
@@ -374,7 +357,6 @@ include "includes/header.php";
         <section class="lp-section lp-section-top-line" id="membership">
             <div class="lp-wrap">
                 <div class="lp-head">
-                    <span class="lp-eyebrow">Membership</span>
                     <h2 class="lp-h2">Gabung dulu, baru bisa mengakses &amp; memesan</h2>
                     <p class="lp-sub">Daftar akun usaha, tunggu verifikasi Admin, lalu aktifkan paket membership pilihanmu.</p>
                 </div>
@@ -425,17 +407,10 @@ include "includes/header.php";
         <section class="lp-section lp-section-soft" id="cara-belanja">
             <div class="lp-wrap lp-how">
                 <div>
-                    <span class="lp-eyebrow">Cara belanja</span>
                     <h2 class="lp-h2">Dari registrasi sampai barang tiba di lokasi</h2>
                     <p class="lp-sub">Lima tahapan ringkas dan terstandar untuk menjaga keamanan transaksi setiap anggota TTK.</p>
-                    <div class="lp-tags">
-                        <span>1. Registrasi Usaha</span>
-                        <span>2. Verifikasi Admin</span>
-                        <span>3. Aktivasi Membership</span>
-                        <span>4. Cutoff <?= e($deadlineHour) ?>.00 WIB</span>
-                    </div>
                     <div class="lp-split-action">
-                        <a class="lp-btn lp-btn-primary" href="register.php">Mulai Registrasi <span>&rarr;</span></a>
+                        <a class="lp-btn lp-btn-primary" href="register.php">Mulai Registrasi</a>
                     </div>
                 </div>
                 <div class="lp-steps">

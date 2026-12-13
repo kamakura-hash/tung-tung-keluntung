@@ -1,12 +1,6 @@
     <!--Penutup div container yang dibuka di header.php-->
     </div>
     <footer class="footer">
-        <?php if(isset($landing)){ ?>
-            <div class="layout lp-footer-top">
-                <a class="lp-footer-logo" href="index.php"><img src="assets/img/logo.png" alt="Tung Tung Keluntung"></a>
-                <p>Grosir untuk toko kecil, pesanan digabung sampai memenuhi MOQ distributor.</p>
-            </div>
-        <?php } ?>
         <!--Footer versi toko dan tamu yang disusun 3 kolom. Code ini sama kayak materi PPT sesi 4 tentang menyusun layout pakai grid-->
         <?php if(!$isStaff){ ?>
             <div class="layout footer-grid">

@@ -29,7 +29,7 @@ include "includes/header.php";
                     <h3><?= e($product['brand']) ?></h3>
                     <p><?= e($product['product_name']) ?></p>
                     <p><b>Kategori:</b> <?= e($product['category_name']) ?></p>
-                    <p><b>Harga:</b> <?= rupiah($product['price']) ?> / <?= e($product['unit']) ?></p>
+                    <p class="price"><?= rupiah($product['price']) ?> / <?= e($product['unit']) ?></p>
                     <p><b>Stok:</b> <?= $product['stock'] > 0 ? "Tersedia" : "Habis" ?></p>
                     <p><b>Dijual hari:</b> <?= categoryDays($conn, $product['category_id']) ?></p>
                     <br>

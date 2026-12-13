@@ -17,11 +17,15 @@
 ## Jadwal jual
 | Hari | Kategori |
 |---|---|
-| Senin, Kamis | Minyak Goreng, Beras |
-| Selasa, Jumat | Mi Instan, Susu |
-| Rabu, Sabtu, Minggu | Rokok, Gula |
+| Senin | Minyak Goreng |
+| Selasa | Mi Instan |
+| Rabu | Gula |
+| Kamis | Tepung |
+| Jumat | Bumbu Dapur |
+| Sabtu | Tisu |
+| Minggu | Deterjen |
 
-Batas pemesanan jam 23.00 setiap hari.
+Pemesanan dibuka jam 00.00 dan ditutup (close order) jam 15.00 setiap hari.
 
 ## Alur
 1. Tamu melihat katalog lalu daftar (upload dokumen).

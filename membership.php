@@ -58,7 +58,7 @@ include "includes/header.php";
                     <label for="package">Pilih Paket</label>
                     <select id="package" name="package">
                         <?php foreach($packages as $package){ ?>
-                            <option value="<?= $package['name'] ?>"><?= $package['name'] ?> - <?= rupiah($package['price']) ?></option>
+                            <option value="<?= $package['name'] ?>"<?php if(isset($_GET['package']) && $_GET['package'] == $package['name']){ echo " selected"; } ?>><?= $package['name'] ?> - <?= rupiah($package['price']) ?></option>
                         <?php } ?>
                     </select>
                     <label for="proof">Upload Bukti Transfer (.jpg / .png)</label>

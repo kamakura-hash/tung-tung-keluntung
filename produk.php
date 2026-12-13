@@ -19,7 +19,7 @@ include "includes/header.php";
 ?>
         <div class="card doctor-card">
             <p><b>Kategori:</b> <?= e($product['category_name']) ?></p>
-            <p><b>Harga:</b> <?= rupiah($product['price']) ?> / <?= e($product['unit']) ?></p>
+            <p class="price"><?= rupiah($product['price']) ?> / <?= e($product['unit']) ?></p>
             <p><b>Stok:</b> <?= $product['stock'] ?></p>
             <p><b>Minimum order gabungan (MOQ):</b> <?= $product['moq'] ?> <?= e($product['unit']) ?></p>
             <p><b>Dijual hari:</b> <?= categoryDays($conn, $product['category_id']) ?></p>

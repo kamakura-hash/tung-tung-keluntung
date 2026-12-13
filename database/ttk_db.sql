@@ -32,6 +32,7 @@ CREATE TABLE memberships (
 CREATE TABLE categories (
     category_id INT AUTO_INCREMENT PRIMARY KEY,
     category_name VARCHAR(50) NOT NULL,
+    image VARCHAR(100) NOT NULL,
     requires_prepay INT NOT NULL DEFAULT 0
 );
 
@@ -108,24 +109,30 @@ INSERT INTO users (name, email, phone, password, role, business_type, business_n
 ('Budi', 'toko@gmail.com', '081100000004', '$2y$10$dM5i1ifhjnTDzhgcZmorYeKu6tg.YkT4VePf8KHvdQCPAa12dDyuK', 'member', 'toko', 'Toko Budi', 'Jl. Melati 1, Tebet, Jakarta', 'verified');
 
 INSERT INTO memberships (user_id, package_name, price, proof, start_date, end_date, status) VALUES
-(4, 'Tahunan', 500000, '', '2026-12-01', '2027-12-01', 'active');
+(4, '6 Bulan', 149900, '', '2026-12-01', '2027-06-01', 'active');
 
-INSERT INTO categories (category_name, requires_prepay) VALUES
-('Minyak Goreng', 0), ('Beras', 0), ('Mi Instan', 0), ('Susu', 0), ('Rokok', 1), ('Gula', 0);
+-- satu kategori per hari
+INSERT INTO categories (category_name, image, requires_prepay) VALUES
+('Minyak Goreng', 'minyak-goreng.png', 0),
+('Mi Instan', 'mi-instan.png', 0),
+('Gula', 'gula.png', 0),
+('Tepung', 'tepung.png', 0),
+('Bumbu Dapur', 'bumbu-dapur.png', 0),
+('Tisu', 'tisu.png', 0),
+('Deterjen', 'deterjen.png', 0);
 
 INSERT INTO schedules (category_id, day_name) VALUES
-(1, 'Monday'), (1, 'Thursday'), (2, 'Monday'), (2, 'Thursday'),
-(3, 'Tuesday'), (3, 'Friday'), (4, 'Tuesday'), (4, 'Friday'),
-(5, 'Wednesday'), (5, 'Saturday'), (5, 'Sunday'), (6, 'Wednesday'), (6, 'Saturday'), (6, 'Sunday');
+(1, 'Monday'), (2, 'Tuesday'), (3, 'Wednesday'), (4, 'Thursday'), (5, 'Friday'), (6, 'Saturday'), (7, 'Sunday');
 
 INSERT INTO products (category_id, product_name, brand, price, unit, weight_kg, moq, stock) VALUES
 (1, 'Minyak Goreng 2L', 'Bimoli', 210000, 'dus', 12, 8, 100),
 (1, 'Minyak Goreng 2L', 'Sania', 205000, 'dus', 12, 8, 100),
-(2, 'Beras Premium 5kg', 'Topi Koki', 74000, 'karung', 5, 20, 300),
-(3, 'Mi Goreng', 'Indomie', 110000, 'dus', 3.5, 10, 200),
-(3, 'Mi Goreng', 'Mie Sedaap', 105000, 'dus', 3.5, 10, 200),
-(4, 'Susu UHT Cokelat', 'Ultra Milk', 135000, 'dus', 6, 10, 100),
-(4, 'Susu Kental Manis', 'Frisian Flag', 240000, 'dus', 10, 8, 80),
-(5, 'Surya 12', 'Gudang Garam', 250000, 'slop', 0.3, 5, 80),
-(5, 'Super 12', 'Djarum', 230000, 'slop', 0.3, 5, 80),
-(6, 'Gula Pasir 1kg', 'Gulaku', 195000, 'dus', 12, 10, 100);
+(2, 'Mi Goreng', 'Indomie', 110000, 'dus', 3.5, 10, 200),
+(2, 'Mi Instan Cup', 'Pop Mie', 120000, 'dus', 2, 10, 150),
+(3, 'Gula Pasir 1kg', 'Gulaku', 195000, 'dus', 12, 10, 100),
+(4, 'Tepung Terigu 1kg', 'Segitiga Biru', 140000, 'dus', 12, 10, 100),
+(5, 'Marinasi Ayam, Ikan & Tempe', 'Desaku', 45000, 'pak', 0.5, 20, 200),
+(5, 'Bawang Putih Bubuk', 'Desaku', 38000, 'pak', 0.3, 20, 200),
+(5, 'Merica Bubuk', 'Ladaku', 42000, 'pak', 0.2, 20, 200),
+(6, 'Tisu Dapur Calorie Absorb', 'Paseo', 260000, 'dus', 6, 5, 80),
+(7, 'Deterjen Bubuk Japanese Peach', 'Rinso', 230000, 'dus', 10, 8, 80);

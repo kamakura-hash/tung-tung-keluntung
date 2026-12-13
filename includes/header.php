@@ -23,6 +23,15 @@ if(userRole() == "admin"){
 } else if(userRole() == "3pl"){
     $menu = array("Pengiriman" => "delivery.php");
 }
+// admin, distributor, dan 3PL mengelola, bukan berbelanja: tanpa kolom cari, menu berbentuk tab
+$isStaff = userRole() == "admin" || userRole() == "distributor" || userRole() == "3pl";
+$homeLink = "index.php";
+if($isStaff){
+    foreach($menu as $link){
+        $homeLink = $link;
+        break;
+    }
+}
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -35,8 +44,14 @@ if(userRole() == "admin"){
 <body>
     <div class="navbar">
         <div class="layout navbar-inner">
-            <a class="logo" href="index.php"><img src="assets/img/logo.png" alt="Tung Tung Keluntung"></a>
-            <?php if(userRole() != "distributor" && userRole() != "3pl"){ ?>
+            <a class="logo" href="<?= $homeLink ?>"><img src="assets/img/logo.png" alt="Tung Tung Keluntung"></a>
+            <?php if($isStaff){ ?>
+                <div class="tabs">
+                    <?php foreach($menu as $label => $link){ ?>
+                        <a href="<?= $link ?>"<?php if(currentPage() == $link){ echo ' class="tab-active"'; } ?>><?= $label ?></a>
+                    <?php } ?>
+                </div>
+            <?php } else{ ?>
                 <form class="search-bar" method="get" action="katalog.php">
                     <select name="category_id">
                         <option value="">Semua Kategori</option>
@@ -61,7 +76,7 @@ if(userRole() == "admin"){
                 <?php } ?>
             </div>
         </div>
-        <?php if(count($menu) > 0){ ?>
+        <?php if(count($menu) > 0 && !$isStaff){ ?>
             <div class="layout nav-links">
                 <?php foreach($menu as $label => $link){ ?>
                     <a href="<?= $link ?>"><?= $label ?></a>
@@ -72,7 +87,15 @@ if(userRole() == "admin"){
     <div class="layout container">
         <h1><?= e($title) ?></h1>
         <?php if(isset($success) && $success != ""){ ?>
-            <span class="success-text"><?= e($success) ?></span>
+            <div class="popup" id="popup">
+                <div class="popup-card">
+                    <div class="popup-icon">&#10003;</div>
+                    <h2>Berhasil</h2>
+                    <p><?= e($success) ?></p>
+                    <button type="button" class="btn btn-primary popup-button" onclick="closePopup()">Selesai</button>
+                </div>
+            </div>
+            <script src="assets/js/popup.js"></script>
         <?php } ?>
         <?php if(isset($error) && $error != ""){ ?>
             <span class="error-text-top"><?= e($error) ?></span>

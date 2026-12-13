@@ -36,7 +36,9 @@ if($_SERVER['REQUEST_METHOD'] == "POST"){
             if(isset($_POST['remember'])){
                 setcookie("ttk_email", $email, time() + (7 * 24 * 60 * 60), "/");
             }
-            if($user['role'] == "distributor"){
+            if($user['role'] == "admin"){
+                header("Location: admin_members.php");
+            } else if($user['role'] == "distributor"){
                 header("Location: distributor_orders.php");
             } else if($user['role'] == "3pl"){
                 header("Location: delivery.php");

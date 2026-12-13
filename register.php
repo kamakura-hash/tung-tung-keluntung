@@ -9,6 +9,7 @@ $errors = array();
 $name = "";
 $email = "";
 $phone = "";
+$types = array("toko" => "Toko Kelontong", "korporasi" => "Korporasi", "yayasan" => "Yayasan");
 $businessType = "toko";
 $businessName = "";
 $address = "";
@@ -46,7 +47,7 @@ if($_SERVER['REQUEST_METHOD'] == "POST"){
     if($confirm != $password){
         $errors['confirm'] = "Konfirmasi password harus sama.";
     }
-    if($businessType != "toko" && $businessType != "korporasi"){
+    if(!isset($types[$businessType])){
         $businessType = "toko";
     }
     if($businessName == ""){
@@ -96,17 +97,26 @@ include "includes/header.php";
                 <input type="password" id="confirm_password" name="confirm_password">
                 <?php showError($errors, "confirm"); ?>
                 <label for="business_type">Tipe Usaha</label>
-                <select id="business_type" name="business_type">
-                    <option value="toko">Toko Kelontong</option>
-                    <option value="korporasi" <?php if($businessType == "korporasi"){ echo "selected"; } ?>>Korporasi</option>
-                </select>
+                <input type="hidden" id="business_type" name="business_type" value="<?= e($businessType) ?>">
+                <div class="dropdown">
+                    <button type="button" class="dropdown-button" onclick="toggleDropdown()">
+                        <span id="dropdownText"><?= $types[$businessType] ?></span>
+                        <span>&#9662;</span>
+                    </button>
+                    <div class="dropdown-menu" id="dropdownMenu">
+                        <?php foreach($types as $value => $label){ ?>
+                            <button type="button" onclick="chooseType('<?= $value ?>', '<?= $label ?>')"><?= $label ?></button>
+                        <?php } ?>
+                    </div>
+                </div>
+                <script src="assets/js/dropdown.js"></script>
                 <label for="business_name">Nama Usaha</label>
                 <input type="text" id="business_name" name="business_name" value="<?= e($businessName) ?>">
                 <?php showError($errors, "business_name"); ?>
                 <label for="address">Alamat</label>
                 <textarea id="address" name="address"><?= e($address) ?></textarea>
                 <?php showError($errors, "address"); ?>
-                <label for="document">Dokumen Verifikasi (NPWP untuk korporasi, NIB/KTP untuk toko)</label>
+                <label for="document">Dokumen Verifikasi (NPWP untuk korporasi dan yayasan, NIB/KTP untuk toko)</label>
                 <input type="file" id="document" name="document">
                 <?php showError($errors, "document"); ?>
                 <button type="submit" class="btn btn-primary btn-sm">Register</button>

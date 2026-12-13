@@ -82,9 +82,9 @@ if($_SERVER['REQUEST_METHOD'] == "POST" && $isOpen){
 }
 include "includes/header.php";
 ?>
-        <p class="subtitle">Hari ini <?= dayName($today) ?>. Batas pemesanan jam <?= $deadlineHour ?>.00.</p>
+        <p class="subtitle">Hari ini <?= dayName($today) ?>. Pemesanan dibuka jam 00.00 - <?= $deadlineHour ?>.00.</p>
         <?php if(!$isOpen){ ?>
-            <div class="card"><p>Batas pemesanan hari ini sudah lewat.</p></div>
+            <div class="card"><p>Pemesanan hari ini sudah ditutup jam <?= $deadlineHour ?>.00. Dibuka lagi besok jam 00.00.</p></div>
         <?php } else{ ?>
             <form method="post" action="order.php" onsubmit="return confirm('Kirim pesanan ini?')">
                 <div class="table-card">

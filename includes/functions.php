@@ -1,6 +1,6 @@
 <?php
-// batas jam pemesanan setiap hari
-$deadlineHour = 23;
+// pemesanan dibuka jam 00.00 dan ditutup (close order) jam 15.00 setiap hari
+$deadlineHour = 15;
 
 function e($value){
     return htmlspecialchars("" . $value);
@@ -92,6 +92,12 @@ function dayName($day){
         "Friday" => "Jumat", "Saturday" => "Sabtu", "Sunday" => "Minggu");
     return $names[$day];
 }
+function monthName($month){
+    $names = array("January" => "Januari", "February" => "Februari", "March" => "Maret", "April" => "April",
+        "May" => "Mei", "June" => "Juni", "July" => "Juli", "August" => "Agustus", "September" => "September",
+        "October" => "Oktober", "November" => "November", "December" => "Desember");
+    return $names[$month];
+}
 // daftar hari jual sebuah kategori, contoh: "Selasa, Jumat"
 function categoryDays($conn, $categoryId){
     $categoryId = (int) $categoryId;
@@ -114,8 +120,8 @@ function isOpenToday($conn, $categoryId){
 }
 function membershipPackages(){
     return array(
-        array("name" => "Bulanan", "months" => 1, "price" => 50000),
-        array("name" => "Tahunan", "months" => 12, "price" => 500000)
+        array("name" => "3 Bulan", "months" => 3, "price" => 99900),
+        array("name" => "6 Bulan", "months" => 6, "price" => 149900)
     );
 }
 function hasActiveMembership($conn, $userId){
@@ -123,6 +129,19 @@ function hasActiveMembership($conn, $userId){
     $today = date("Y-m-d");
     $result = mysqli_query($conn, "SELECT membership_id FROM memberships WHERE user_id = $userId AND status = 'active' AND end_date >= '$today'");
     return mysqli_num_rows($result) > 0;
+}
+// nama file halaman yang sedang dibuka, contoh: admin_members.php
+function currentPage(){
+    $path = $_SERVER['PHP_SELF'];
+    $name = "";
+    for($i = 0; $i < strlen($path); $i++){
+        if($path[$i] == "/"){
+            $name = "";
+        } else{
+            $name = $name . $path[$i];
+        }
+    }
+    return $name;
 }
 function isLoggedIn(){
     return isset($_SESSION['user_id']);

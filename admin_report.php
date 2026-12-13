@@ -2,6 +2,7 @@
 require_once "includes/init.php";
 requireRole("admin");
 $title = "Admin - Rekap";
+$dashboard = true;
 $today = date("Y-m-d");
 
 $memberList = array();
@@ -39,42 +40,59 @@ $complaints = mysqli_query($conn, "SELECT complaints.*, order_items.order_id, pr
     JOIN order_items ON complaints.item_id = order_items.item_id
     JOIN products ON order_items.product_id = products.product_id ORDER BY complaints.complaint_id DESC");
 include "includes/header.php";
+$mostStatus = 1;
+foreach($perStatus as $amount){
+    $mostStatus = max($mostStatus, $amount);
+}
 ?>
-        <div class="doctor-grid">
-            <div class="card"><p>Anggota aktif</p><h2><?= $activeMembers ?></h2></div>
-            <div class="card"><p>Nilai membership</p><h2><?= rupiah($membershipValue) ?></h2></div>
-            <div class="card"><p>Nilai transaksi pembelian</p><h2><?= rupiah($transactionValue) ?></h2></div>
+        <div class="stat-row">
+            <?php dashStat("Anggota aktif", $activeMembers, "key-ok", "membership berjalan"); ?>
+            <?php dashStat("Nilai membership", rupiah($membershipValue), "key-low", "paket aktif"); ?>
+            <?php dashStat("Nilai transaksi pembelian", rupiah($transactionValue), "key-ready", "pesanan diproses"); ?>
         </div>
-        <h2>Pesanan per Status</h2>
-        <div class="table-card">
-            <table>
-                <tr><th>Status</th><th>Jumlah</th></tr>
-                <?php foreach($perStatus as $status => $count){ ?>
-                    <tr><td><?= e($status) ?></td><td><?= $count ?></td></tr>
-                <?php } ?>
-            </table>
-        </div>
-        <h2>Kinerja Distributor</h2>
-        <div class="table-card">
-            <table>
-                <tr><th>Barang diteruskan</th><th>Sudah diterima anggota</th><th>Jumlah laporan masalah</th></tr>
-                <tr><td><?= $forwarded ?></td><td><?= $received ?></td><td><?= mysqli_num_rows($complaints) ?></td></tr>
-            </table>
-        </div>
-        <h2>Laporan Ketidaksesuaian</h2>
-        <div class="table-card">
-            <table>
-                <tr><th>Pesanan</th><th>Barang</th><th>Masalah</th><th>Keterangan</th><th>Penanganan</th><th>Status</th></tr>
-                <?php while($row = mysqli_fetch_assoc($complaints)){ ?>
-                    <tr>
-                        <td>#<?= $row['order_id'] ?></td>
-                        <td><?= e($row['brand']) ?></td>
-                        <td><?= e($row['complaint_type']) ?> (<?= $row['qty'] ?>)</td>
-                        <td><?= e($row['description']) ?></td>
-                        <td><?= e($row['resolution']) ?></td>
-                        <td><?= e($row['status']) ?></td>
-                    </tr>
-                <?php } ?>
-            </table>
+        <div class="dash-columns">
+            <section class="panel">
+                <?php dashTitle("Laporan ketidaksesuaian", mysqli_num_rows($complaints)); ?>
+                <div class="table-scroll">
+                    <table class="dash-table">
+                        <tr><th>Barang</th><th>Masalah</th><th>Penanganan</th><th>Status</th></tr>
+                        <?php if(mysqli_num_rows($complaints) == 0){ ?>
+                            <tr><td colspan="4" class="dash-empty">Belum ada laporan.</td></tr>
+                        <?php } ?>
+                        <?php while($row = mysqli_fetch_assoc($complaints)){ ?>
+                            <tr>
+                                <td><b><?= e($row['brand']) ?></b><small>Pesanan #<?= $row['order_id'] ?></small>
+                                    <a class="link-detail" href="laporan.php?id=<?= $row['complaint_id'] ?>">Lihat detail</a></td>
+                                <td><?= e($row['complaint_type']) ?> (<?= $row['qty'] ?>)<small><?= e($row['description']) ?></small></td>
+                                <td><?= $row['resolution'] == "" ? "-" : e($row['resolution']) ?></td>
+                                <td><span class="key key-<?= $row['status'] == "Selesai" ? "ok" : "low" ?>"><?= e($row['status']) ?></span></td>
+                            </tr>
+                        <?php } ?>
+                    </table>
+                </div>
+            </section>
+            <div class="dash-right">
+                <section class="panel">
+                    <h2>Pesanan per status</h2>
+                    <?php if(count($perStatus) == 0){ ?>
+                        <p class="panel-foot">Belum ada pesanan.</p>
+                    <?php } ?>
+                    <?php foreach($perStatus as $status => $count){ ?>
+                        <div class="batch-item batch-light">
+                            <span><?= e($status) ?></span>
+                            <b><?= $count ?></b>
+                            <div class="batch-bar"><i style="width:<?= (int) ($count * 100 / $mostStatus) ?>%"></i></div>
+                        </div>
+                    <?php } ?>
+                </section>
+                <section class="panel panel-note">
+                    <h2>Kinerja distributor</h2>
+                    <ol class="ladder">
+                        <li><span>Barang diteruskan</span><b><?= $forwarded ?></b></li>
+                        <li><span>Sudah diterima anggota</span><b><?= $received ?></b></li>
+                        <li><span>Laporan masalah</span><b><?= mysqli_num_rows($complaints) ?></b></li>
+                    </ol>
+                </section>
+            </div>
         </div>
 <?php include "includes/footer.php"; ?>

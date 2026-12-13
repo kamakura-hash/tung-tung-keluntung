@@ -2,6 +2,7 @@
 require_once "includes/init.php";
 requireRole("admin");
 $title = "Admin - Anggota";
+$dashboard = true;
 $success = "";
 if($_SERVER['REQUEST_METHOD'] == "POST" && isset($_POST['user_id'])){
     $id = (int) $_POST['user_id'];
@@ -33,62 +34,110 @@ if($_SERVER['REQUEST_METHOD'] == "POST" && isset($_POST['membership_id'])){
 $users = mysqli_query($conn, "SELECT * FROM users WHERE role = 'member' ORDER BY user_id DESC");
 $memberships = mysqli_query($conn, "SELECT memberships.*, users.name FROM memberships
     JOIN users ON memberships.user_id = users.user_id ORDER BY memberships.membership_id DESC");
+$userRows = array();
+$userCount = array("semua" => 0, "pending" => 0, "verified" => 0, "rejected" => 0);
+$userTabs = array("semua" => "Semua", "pending" => "Menunggu", "verified" => "Terverifikasi", "rejected" => "Ditolak");
+$filter = "semua";
+if(isset($_GET['filter']) && isset($userTabs[$_GET['filter']])){
+    $filter = $_GET['filter'];
+}
+while($user = mysqli_fetch_assoc($users)){
+    $userCount['semua'] = $userCount['semua'] + 1;
+    if(isset($userCount[$user['status']])){
+        $userCount[$user['status']] = $userCount[$user['status']] + 1;
+    }
+    if($filter == "semua" || $filter == $user['status']){
+        $userRows[] = $user;
+    }
+}
+$userDot = array("pending" => "low", "verified" => "ok", "rejected" => "empty");
+$memberDot = array("pending" => "low", "active" => "ok", "rejected" => "empty");
+$memberText = array("pending" => "Menunggu", "active" => "Aktif", "rejected" => "Ditolak");
 include "includes/header.php";
+$pendingMember = countRows($conn, "SELECT COUNT(*) FROM memberships WHERE status = 'pending'");
 ?>
-        <h2>Verifikasi Akun</h2>
-        <div class="table-card">
-            <table>
-                <tr><th>Nama</th><th>Email</th><th>Usaha</th><th>Alamat</th><th>Dokumen</th><th>Status</th><th>Aksi</th></tr>
-                <?php while($user = mysqli_fetch_assoc($users)){ ?>
-                    <tr>
-                        <td><?= e($user['name']) ?></td>
-                        <td><?= e($user['email']) ?></td>
-                        <td><?= e($user['business_name']) ?> (<?= e($user['business_type']) ?>)</td>
-                        <td><?= e($user['address']) ?></td>
-                        <td>
-                            <?php if($user['document'] != ""){ ?>
-                                <a href="uploads/<?= e($user['document']) ?>" target="_blank">Lihat</a>
-                            <?php } else{ echo "-"; } ?>
-                        </td>
-                        <td><span class="status-text"><?= e($user['status']) ?></span></td>
-                        <td>
-                            <form method="post" action="admin_members.php">
-                                <input type="hidden" name="user_id" value="<?= $user['user_id'] ?>">
-                                <?php dropdownBox("status", array("verified" => "verified", "rejected" => "rejected"), $user['status']); ?>
-                                <button type="submit" class="btn btn-primary btn-sm">Save</button>
-                            </form>
-                        </td>
-                    </tr>
-                <?php } ?>
-            </table>
+        <div class="stat-row">
+            <?php dashStat("Semua akun", $userCount['semua'], "", "anggota"); ?>
+            <?php dashStat("Menunggu verifikasi", $userCount['pending'], "key-low", "perlu dicek"); ?>
+            <?php dashStat("Terverifikasi", $userCount['verified'], "key-ok", "bisa beli membership"); ?>
+            <?php dashStat("Membership pending", $pendingMember, "key-ready", "cek bukti bayar"); ?>
         </div>
-        <h2>Transaksi Membership</h2>
-        <div class="table-card">
-            <table>
-                <tr><th>Anggota</th><th>Paket</th><th>Biaya</th><th>Bukti</th><th>Berlaku</th><th>Status</th><th>Aksi</th></tr>
-                <?php while($row = mysqli_fetch_assoc($memberships)){ ?>
-                    <tr>
-                        <td><?= e($row['name']) ?></td>
-                        <td><?= e($row['package_name']) ?></td>
-                        <td><?= rupiah($row['price']) ?></td>
-                        <td>
-                            <?php if($row['proof'] != ""){ ?>
-                                <a href="uploads/<?= e($row['proof']) ?>" target="_blank"><img class="proof-image" src="uploads/<?= e($row['proof']) ?>" alt="Bukti"></a>
-                            <?php } else{ echo "-"; } ?>
-                        </td>
-                        <td><?= e($row['start_date']) ?> s/d <?= e($row['end_date']) ?></td>
-                        <td><span class="status-text"><?= e($row['status']) ?></span></td>
-                        <td>
-                            <?php if($row['status'] == "pending"){ ?>
-                                <form method="post" action="admin_members.php">
-                                    <input type="hidden" name="membership_id" value="<?= $row['membership_id'] ?>">
-                                    <?php dropdownBox("status", array("active" => "active", "rejected" => "rejected")); ?>
-                                    <button type="submit" class="btn btn-primary btn-sm">Save</button>
+        <section class="panel">
+            <?php dashTitle("Verifikasi akun"); ?>
+            <div class="panel-tools">
+                <?php dashTabs("admin_members.php", $userTabs, $userCount, $filter); ?>
+            </div>
+            <div class="table-scroll">
+                <table class="dash-table">
+                    <tr><th>Usaha</th><th>Alamat</th><th>Dokumen</th><th>Status</th><th>Aksi</th></tr>
+                    <?php if(count($userRows) == 0){ ?>
+                        <tr><td colspan="5" class="dash-empty">Tidak ada akun di bagian ini.</td></tr>
+                    <?php } ?>
+                    <?php foreach($userRows as $user){ ?>
+                        <tr>
+                            <td>
+                                <div class="who">
+                                    <div>
+                                        <b><?= e($user['business_name']) ?></b>
+                                        <small><?= e($user['name']) ?> &middot; <?= e($user['business_type']) ?></small>
+                                        <small><?= e($user['email']) ?></small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><?= e($user['address']) ?></td>
+                            <td>
+                                <?php if($user['document'] != ""){ ?>
+                                    <a class="dash-link" href="uploads/<?= e($user['document']) ?>" target="_blank">Lihat</a>
+                                <?php } else{ echo "-"; } ?>
+                            </td>
+                            <td><span class="key key-<?= isset($userDot[$user['status']]) ? $userDot[$user['status']] : "low" ?>"><?= isset($userTabs[$user['status']]) ? $userTabs[$user['status']] : e($user['status']) ?></span></td>
+                            <td>
+                                <form method="post" action="admin_members.php?filter=<?= $filter ?>" class="row-actions">
+                                    <input type="hidden" name="user_id" value="<?= $user['user_id'] ?>">
+                                    <?php if($user['status'] != "verified"){ ?>
+                                        <button type="submit" name="status" value="verified" class="btn btn-primary btn-sm">Verifikasi</button>
+                                    <?php } ?>
+                                    <?php if($user['status'] != "rejected"){ ?>
+                                        <button type="submit" name="status" value="rejected" class="btn btn-outline btn-sm btn-cancel">Tolak</button>
+                                    <?php } ?>
                                 </form>
-                            <?php } ?>
-                        </td>
-                    </tr>
-                <?php } ?>
-            </table>
-        </div>
+                            </td>
+                        </tr>
+                    <?php } ?>
+                </table>
+            </div>
+        </section>
+        <section class="panel">
+            <h2>Transaksi membership</h2>
+            <div class="table-scroll">
+                <table class="dash-table">
+                    <tr><th>Anggota</th><th>Paket</th><th>Bukti</th><th>Berlaku</th><th>Status</th><th>Aksi</th></tr>
+                    <?php if(mysqli_num_rows($memberships) == 0){ ?>
+                        <tr><td colspan="6" class="dash-empty">Belum ada transaksi membership.</td></tr>
+                    <?php } ?>
+                    <?php while($row = mysqli_fetch_assoc($memberships)){ ?>
+                        <tr>
+                            <td><b><?= e($row['name']) ?></b></td>
+                            <td><?= e($row['package_name']) ?><small><?= rupiah($row['price']) ?></small></td>
+                            <td>
+                                <?php if($row['proof'] != ""){ ?>
+                                    <a href="uploads/<?= e($row['proof']) ?>" target="_blank"><img class="proof-image" src="uploads/<?= e($row['proof']) ?>" alt="Bukti"></a>
+                                <?php } else{ echo "-"; } ?>
+                            </td>
+                            <td><?php if($row['start_date'] != ""){ echo e($row['start_date']) . " s/d " . e($row['end_date']); } else{ echo "-"; } ?></td>
+                            <td><span class="key key-<?= isset($memberDot[$row['status']]) ? $memberDot[$row['status']] : "low" ?>"><?= isset($memberText[$row['status']]) ? $memberText[$row['status']] : e($row['status']) ?></span></td>
+                            <td>
+                                <?php if($row['status'] == "pending"){ ?>
+                                    <form method="post" action="admin_members.php?filter=<?= $filter ?>" class="row-actions">
+                                        <input type="hidden" name="membership_id" value="<?= $row['membership_id'] ?>">
+                                        <button type="submit" name="status" value="active" class="btn btn-primary btn-sm">Aktifkan</button>
+                                        <button type="submit" name="status" value="rejected" class="btn btn-outline btn-sm btn-cancel">Tolak</button>
+                                    </form>
+                                <?php } ?>
+                            </td>
+                        </tr>
+                    <?php } ?>
+                </table>
+            </div>
+        </section>
 <?php include "includes/footer.php"; ?>

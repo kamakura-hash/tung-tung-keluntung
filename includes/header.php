@@ -19,7 +19,7 @@ $searchResult = mysqli_query($conn, "SELECT * FROM categories ORDER BY category_
 $menu = array();
 if(userRole() == "admin"){
     $menu = array("Anggota" => "admin_members.php", "Produk" => "admin_products.php", "Pesanan" => "admin_orders.php",
-        "Pembayaran" => "admin_payments.php", "Rekap" => "admin_report.php");
+        "Pengiriman" => "delivery.php", "Pembayaran" => "admin_payments.php", "Rekap" => "admin_report.php");
 } else if(userRole() == "member"){
     $orderLabel = "Keranjang";
     if(isset($_SESSION['cart'])){
@@ -29,11 +29,31 @@ if(userRole() == "admin"){
 } else if(userRole() == "distributor"){
     $menu = array("Pesanan" => "distributor_orders.php", "Stok" => "distributor_stock.php",
         "Laporan" => "distributor_reports.php");
-} else if(userRole() == "3pl"){
-    $menu = array("Pengiriman" => "delivery.php");
 }
-// admin, distributor, dan 3PL mengelola, bukan berbelanja: tanpa kolom cari, menu berbentuk tab
-$isStaff = userRole() == "admin" || userRole() == "distributor" || userRole() == "3pl";
+// staf: jumlah yang perlu ditindak ditulis di tab, seperti "Keranjang (2)" milik anggota
+if(userRole() == "admin" || userRole() == "distributor"){
+    include_once "includes/dash.php";
+    $badges = array(
+        "admin_members.php" => countRows($conn, "SELECT COUNT(*) FROM users WHERE role = 'member' AND status = 'pending'")
+            + countRows($conn, "SELECT COUNT(*) FROM memberships WHERE status = 'pending'"),
+        "admin_orders.php" => countRows($conn, "SELECT COUNT(*) FROM orders WHERE status = 'Menunggu'"),
+        "admin_payments.php" => countRows($conn, "SELECT COUNT(*) FROM payments WHERE status = 'pending'"),
+        "distributor_orders.php" => countRows($conn, "SELECT COUNT(*) FROM orders WHERE status = 'Diteruskan' OR status = 'Disiapkan'"),
+        "distributor_stock.php" => countRows($conn, "SELECT COUNT(*) FROM products WHERE stock < moq AND $supplierFilter"),
+        "distributor_reports.php" => countRows($conn, "SELECT COUNT(*) FROM complaints WHERE status != 'Selesai'"),
+        "delivery.php" => countRows($conn, "SELECT COUNT(*) FROM orders WHERE status = 'Di Depo' OR status = 'Dikirim'")
+    );
+    $counted = array();
+    foreach($menu as $label => $link){
+        if(isset($badges[$link]) && $badges[$link] > 0){
+            $label = $label . " (" . $badges[$link] . ")";
+        }
+        $counted[$label] = $link;
+    }
+    $menu = $counted;
+}
+// admin dan distributor mengelola, bukan berbelanja: tanpa kolom cari, menu berbentuk tab
+$isStaff = userRole() == "admin" || userRole() == "distributor";
 $homeLink = "index.php";
 if($isStaff){
     foreach($menu as $link){
@@ -55,7 +75,7 @@ if($activeLink == "paket.php"){
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TTK - <?= e($title) ?></title>
-    <link rel="stylesheet" href="assets/css/style.css">
+    <link rel="stylesheet" href="assets/css/style.css?v=8">
 </head>
 <body>
     <div class="navbar">
@@ -87,8 +107,8 @@ if($activeLink == "paket.php"){
         <?php } ?>
     </div>
     <?php if(isset($heroFile)){ include $heroFile; } ?>
-    <div class="layout container">
-        <?php if(!isset($hideTitle)){ ?>
+    <div class="layout container<?php if(isset($dashboard)){ echo ' dash'; } ?>">
+        <?php if(!isset($hideTitle) && !isset($dashboard)){ ?>
             <h1><?= e($title) ?></h1>
         <?php } ?>
         <?php if(isset($_SESSION['show_verified'])){ ?>

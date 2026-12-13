@@ -1,13 +1,15 @@
 <?php
 require_once "includes/init.php";
-requireRole("3pl");
-$title = "Kurir - Pengiriman";
+// kurir ekspedisi pihak luar, jadi serah terima dan kedatangan dicatat oleh Admin
+requireRole("admin");
+$title = "Admin - Pengiriman";
+$dashboard = true;
 $success = "";
 if($_SERVER['REQUEST_METHOD'] == "POST"){
     if($_POST['action'] == "pickup"){
         // satu kali jalan: semua barang yang ada di depo diambil sekaligus
         mysqli_query($conn, "UPDATE orders SET status = 'Dikirim' WHERE status = 'Di Depo'");
-        $success = "Barang diambil dari depo. Antar sesuai urutan titik di bawah.";
+        $success = "Barang diserahkan ke kurir ekspedisi.";
     } else if($_POST['action'] == "arrive"){
         $orderId = (int) $_POST['order_id'];
         mysqli_query($conn, "UPDATE orders SET status = 'Tiba' WHERE order_id = $orderId AND status = 'Dikirim'");
@@ -29,81 +31,100 @@ $route = "https://www.google.com/maps/dir/" . urlencode($depot);
 foreach($drops as $drop){
     $route = $route . "/" . urlencode($drop['address']);
 }
+$waitCount = mysqli_num_rows($waiting);
+$doneCount = mysqli_num_rows($done);
 include "includes/header.php";
 ?>
-        <h2>Menunggu di depo</h2>
-        <div class="table-card">
-            <table>
-                <tr><th>No</th><th>Toko</th><th>Alamat</th><th>Barang</th></tr>
-                <?php if(mysqli_num_rows($waiting) == 0){ ?>
-                    <tr><td colspan="4">Tidak ada barang di depo.</td></tr>
-                <?php } ?>
-                <?php while($order = mysqli_fetch_assoc($waiting)){ ?>
-                    <tr>
-                        <td>#<?= $order['order_id'] ?></td>
-                        <td><?= e($order['business_name']) ?></td>
-                        <td><?= e($order['address']) ?></td>
-                        <td><?php $orderId = $order['order_id']; include "includes/order_items.php"; ?></td>
-                    </tr>
-                <?php } ?>
-            </table>
+        <div class="stat-row">
+            <?php dashStat("Menunggu di depo", $waitCount, "key-low", "belum diambil kurir"); ?>
+            <?php dashStat("Sedang diantar", count($drops), "key-road", "titik antar"); ?>
+            <?php dashStat("Sudah diantar", $doneCount, "key-ok", "sampai di toko"); ?>
         </div>
-        <?php if(mysqli_num_rows($waiting) > 0){ ?>
-            <form method="post" action="delivery.php" class="pickup-form">
-                <input type="hidden" name="action" value="pickup">
-                <button type="submit" class="btn btn-primary">Ambil Semua &amp; Berangkat</button>
-            </form>
-        <?php } ?>
-
-        <h2>Rute multidrop</h2>
-        <div class="table-card">
-            <table>
-                <tr><th>Titik</th><th>No</th><th>Toko</th><th>Telepon</th><th>Alamat</th><th>Barang</th><th>Aksi</th></tr>
-                <?php if(count($drops) == 0){ ?>
-                    <tr><td colspan="7">Belum ada barang yang sedang diantar.</td></tr>
-                <?php } ?>
-                <?php for($i = 0; $i < count($drops); $i++){ ?>
-                    <?php $order = $drops[$i]; ?>
-                    <tr>
-                        <td><?= $i + 1 ?></td>
-                        <td>#<?= $order['order_id'] ?></td>
-                        <td><?= e($order['business_name']) ?></td>
-                        <td><?= e($order['phone']) ?></td>
-                        <td><?= e($order['address']) ?></td>
-                        <td><?php $orderId = $order['order_id']; include "includes/order_items.php"; ?></td>
-                        <td>
-                            <form method="post" action="delivery.php">
-                                <input type="hidden" name="order_id" value="<?= $order['order_id'] ?>">
-                                <input type="hidden" name="action" value="arrive">
-                                <button type="submit" class="btn btn-primary btn-sm">Tandai Tiba</button>
-                            </form>
-                        </td>
-                    </tr>
-                <?php } ?>
-            </table>
-        </div>
-        <?php if(count($drops) > 0){ ?>
-            <div class="pickup-form">
-                <a class="btn btn-outline" href="<?= e($route) ?>" target="_blank">Buka Rute di Google Maps</a>
-                <p class="track-muted">Berangkat dari depo: <?= e($depot) ?></p>
+        <div class="dash-columns">
+            <div>
+                <section class="panel">
+                    <?php dashTitle("Rute multidrop", count($drops) . " titik"); ?>
+                    <div class="table-scroll">
+                        <table class="dash-table">
+                            <tr><th>Titik</th><th>Toko</th><th>Barang</th><th>Aksi</th></tr>
+                            <?php if(count($drops) == 0){ ?>
+                                <tr><td colspan="4" class="dash-empty">Belum ada barang yang sedang diantar.</td></tr>
+                            <?php } ?>
+                            <?php for($i = 0; $i < count($drops); $i++){ ?>
+                                <?php $order = $drops[$i]; ?>
+                                <tr>
+                                    <td><b><?= $i + 1 ?></b></td>
+                                    <td>
+                                        <b><?= e($order['business_name']) ?></b>
+                                        <small>#<?= $order['order_id'] ?> &middot; <?= e($order['address']) ?></small>
+                                        <small><?= e($order['phone']) ?></small>
+                                    </td>
+                                    <td><?php $orderId = $order['order_id']; include "includes/order_items.php"; ?></td>
+                                    <td>
+                                        <form method="post" action="delivery.php">
+                                            <input type="hidden" name="order_id" value="<?= $order['order_id'] ?>">
+                                            <input type="hidden" name="action" value="arrive">
+                                            <button type="submit" class="btn btn-primary btn-sm">Tandai Tiba</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            <?php } ?>
+                        </table>
+                    </div>
+                </section>
+                <section class="panel">
+                    <h2>Sudah diantar <span><?= $doneCount ?></span></h2>
+                    <div class="table-scroll">
+                        <table class="dash-table">
+                            <tr><th>Toko</th><th>Alamat</th><th>Status</th></tr>
+                            <?php if($doneCount == 0){ ?>
+                                <tr><td colspan="3" class="dash-empty">Belum ada.</td></tr>
+                            <?php } ?>
+                            <?php while($order = mysqli_fetch_assoc($done)){ ?>
+                                <tr>
+                                    <td><b><?= e($order['business_name']) ?></b><small>#<?= $order['order_id'] ?></small></td>
+                                    <td><?= e($order['address']) ?></td>
+                                    <td><span class="key key-<?= $order['status'] == "Diterima" ? "ok" : "road" ?>"><?= e($order['status']) ?></span></td>
+                                </tr>
+                            <?php } ?>
+                        </table>
+                    </div>
+                </section>
             </div>
-        <?php } ?>
-
-        <h2>Sudah diantar</h2>
-        <div class="table-card">
-            <table>
-                <tr><th>No</th><th>Toko</th><th>Alamat</th><th>Status</th></tr>
-                <?php if(mysqli_num_rows($done) == 0){ ?>
-                    <tr><td colspan="4">Belum ada.</td></tr>
-                <?php } ?>
-                <?php while($order = mysqli_fetch_assoc($done)){ ?>
-                    <tr>
-                        <td>#<?= $order['order_id'] ?></td>
-                        <td><?= e($order['business_name']) ?></td>
-                        <td><?= e($order['address']) ?></td>
-                        <td><span class="status-text"><?= e($order['status']) ?></span></td>
-                    </tr>
-                <?php } ?>
-            </table>
+            <div class="dash-right">
+                <section class="panel">
+                    <h2>Menunggu di depo <span><?= $waitCount ?></span></h2>
+                    <?php if($waitCount == 0){ ?>
+                        <p class="panel-foot">Tidak ada barang di depo.</p>
+                    <?php } ?>
+                    <?php while($order = mysqli_fetch_assoc($waiting)){ ?>
+                        <div class="need">
+                            <div>
+                                <b><?= e($order['business_name']) ?></b>
+                                <small>#<?= $order['order_id'] ?> &middot; <?= e($order['address']) ?></small>
+                                <small><?php $orderId = $order['order_id']; include "includes/order_items.php"; ?></small>
+                            </div>
+                        </div>
+                    <?php } ?>
+                    <?php if($waitCount > 0){ ?>
+                        <form method="post" action="delivery.php" class="pickup-form">
+                            <input type="hidden" name="action" value="pickup">
+                            <button type="submit" class="btn btn-primary">Serahkan Semua ke Kurir</button>
+                        </form>
+                    <?php } ?>
+                </section>
+                <section class="panel panel-note">
+                    <h2>Rute untuk kurir</h2>
+                    <p>Berangkat dari depo: <?= e($depot) ?></p>
+                    <ol class="ladder">
+                        <?php for($i = 0; $i < count($drops); $i++){ ?>
+                            <li><span><?= $i + 1 ?>. <?= e($drops[$i]['address']) ?></span></li>
+                        <?php } ?>
+                    </ol>
+                    <?php if(count($drops) > 0){ ?>
+                        <a class="btn btn-primary" href="<?= e($route) ?>" target="_blank">Buka Rute di Google Maps</a>
+                    <?php } ?>
+                </section>
+            </div>
         </div>
 <?php include "includes/footer.php"; ?>

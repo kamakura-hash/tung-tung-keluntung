@@ -101,15 +101,16 @@ CREATE TABLE complaints (
     description TEXT NOT NULL,
     resolution VARCHAR(50),
     status VARCHAR(20) NOT NULL DEFAULT 'Dilaporkan',
+    photo VARCHAR(255),
+    created_date DATE,
     FOREIGN KEY (item_id) REFERENCES order_items(item_id)
 );
 
 -- Data awal. Password semua akun: password123
-INSERT INTO users (name, email, phone, password, role, business_type, business_name, address, status) VALUES
-('Admin', 'admin@gmail.com', '081100000001', '$2y$10$dM5i1ifhjnTDzhgcZmorYeKu6tg.YkT4VePf8KHvdQCPAa12dDyuK', 'admin', NULL, NULL, NULL, 'verified'),
-('Distributor', 'distributor@gmail.com', '081100000002', '$2y$10$dM5i1ifhjnTDzhgcZmorYeKu6tg.YkT4VePf8KHvdQCPAa12dDyuK', 'distributor', NULL, 'Distributor Utama', 'Bekasi', 'verified'),
-('Kargo', 'kargo@gmail.com', '081100000003', '$2y$10$dM5i1ifhjnTDzhgcZmorYeKu6tg.YkT4VePf8KHvdQCPAa12dDyuK', '3pl', NULL, 'Kargo Cepat', 'Jakarta', 'verified'),
-('Budi', 'toko@gmail.com', '081100000004', '$2y$10$dM5i1ifhjnTDzhgcZmorYeKu6tg.YkT4VePf8KHvdQCPAa12dDyuK', 'member', 'toko', 'Toko Budi', 'Jl. Melati 1, Tebet, Jakarta', 'verified');
+INSERT INTO users (user_id, name, email, phone, password, role, business_type, business_name, address, status) VALUES
+(1, 'Admin', 'admin@gmail.com', '081100000001', '$2y$10$dM5i1ifhjnTDzhgcZmorYeKu6tg.YkT4VePf8KHvdQCPAa12dDyuK', 'admin', NULL, NULL, NULL, 'verified'),
+(2, 'Distributor', 'distributor@gmail.com', '081100000002', '$2y$10$dM5i1ifhjnTDzhgcZmorYeKu6tg.YkT4VePf8KHvdQCPAa12dDyuK', 'distributor', NULL, 'Distributor Utama', 'Bekasi', 'verified'),
+(4, 'Budi', 'toko@gmail.com', '081100000004', '$2y$10$dM5i1ifhjnTDzhgcZmorYeKu6tg.YkT4VePf8KHvdQCPAa12dDyuK', 'member', 'toko', 'Toko Budi', 'Jl. Melati 1, Tebet, Jakarta', 'verified');
 
 INSERT INTO memberships (user_id, package_name, price, proof, start_date, end_date, status) VALUES
 (4, '6 Bulan', 149900, '', '2026-12-01', '2027-06-01', 'active');
@@ -178,6 +179,12 @@ INSERT INTO products (category_id, product_name, brand, price, unit, weight_kg, 
 UPDATE products SET image = 'sania-minyak.png' WHERE brand = 'Sania' AND product_name = 'Minyak Goreng 2L';
 UPDATE products SET image = 'bimoli-minyak.png' WHERE brand = 'Bimoli' AND product_name = 'Minyak Goreng 2L';
 UPDATE products SET image = 'gulaku-gula.png' WHERE brand = 'Gulaku' AND product_name = 'Gula Pasir 1kg';
+UPDATE products SET image = 'segitiga-biru.png' WHERE brand = 'Segitiga Biru' AND product_name = 'Tepung Terigu 1kg';
+UPDATE products SET image = 'desaku-marinasi.webp' WHERE brand = 'Desaku' AND product_name = 'Marinasi Ayam, Ikan & Tempe';
+UPDATE products SET image = 'desaku-bawang-putih.png' WHERE brand = 'Desaku' AND product_name = 'Bawang Putih Bubuk';
+UPDATE products SET image = 'ladaku-merica.png' WHERE brand = 'Ladaku' AND product_name = 'Merica Bubuk';
+UPDATE products SET image = 'paseo-dapur.webp' WHERE brand = 'Paseo' AND product_name = 'Tisu Dapur Calorie Absorb';
+UPDATE products SET image = 'rinso-peach.webp' WHERE brand = 'Rinso' AND product_name = 'Deterjen Bubuk Japanese Peach';
 
 -- isi per dus / sak / pak
 UPDATE products SET pack_content = '6 botol x 2 L' WHERE brand = 'Bimoli' AND product_name = 'Minyak Goreng 2L';

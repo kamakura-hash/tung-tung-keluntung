@@ -12,7 +12,6 @@
 | Admin | admin@gmail.com |
 | Anggota | toko@gmail.com |
 | Distributor | distributor@gmail.com |
-| 3PL | kargo@gmail.com |
 
 ## Jadwal jual
 | Hari | Kategori |
@@ -33,5 +32,5 @@ Pemesanan dibuka jam 00.00 dan ditutup (close order) jam 15.00 setiap hari.
 3. Anggota memesan produk yang dibuka hari itu. Transfer/DP diverifikasi Admin.
 4. Admin menekan "Proses Pesanan": produk yang memenuhi MOQ diteruskan.
 5. Distributor menyiapkan barang lalu mengirimnya ke depo TTK.
-6. Kurir ekspedisi (akun 3PL) mengambil semua barang di depo dan mengantar multidrop sampai Tiba. Anggota menerima dan bisa melapor.
+6. Admin menyerahkan barang di depo ke kurir ekspedisi (pihak luar) untuk diantar multidrop, lalu menandai Tiba. Anggota menerima dan bisa melapor.
 7. Distributor menangani laporan, Admin melihat rekap.

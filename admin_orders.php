@@ -2,6 +2,7 @@
 require_once "includes/init.php";
 requireRole("admin");
 $title = "Admin - Pesanan";
+$dashboard = true;
 $error = "";
 $success = "";
 
@@ -71,8 +72,39 @@ while($row = mysqli_fetch_assoc($result)){
 }
 $orders = mysqli_query($conn, "SELECT orders.*, users.business_name FROM orders
     JOIN users ON orders.user_id = users.user_id ORDER BY orders.order_id DESC");
+$tabs = array("semua" => "Semua", "menunggu" => "Menunggu", "jalan" => "Berjalan", "selesai" => "Selesai", "batal" => "Batal");
+$count = array("semua" => 0, "menunggu" => 0, "jalan" => 0, "selesai" => 0, "batal" => 0);
+$dot = array("menunggu" => "low", "jalan" => "ready", "selesai" => "ok", "batal" => "empty");
+$filter = "semua";
+if(isset($_GET['filter']) && isset($tabs[$_GET['filter']])){
+    $filter = $_GET['filter'];
+}
+$rows = array();
+while($order = mysqli_fetch_assoc($orders)){
+    $group = "jalan";
+    if($order['status'] == "Menunggu"){
+        $group = "menunggu";
+    } else if($order['status'] == "Diterima"){
+        $group = "selesai";
+    } else if($order['status'] == "Tidak diproses" || $order['status'] == "Dibatalkan"){
+        $group = "batal";
+    }
+    $order['group'] = $group;
+    $count['semua'] = $count['semua'] + 1;
+    $count[$group] = $count[$group] + 1;
+    if($filter == "semua" || $filter == $group){
+        $rows[] = $order;
+    }
+}
 include "includes/header.php";
 ?>
+        <div class="stat-row">
+            <?php dashStat("Menunggu", $count['menunggu'], "key-low", "belum diproses"); ?>
+            <?php dashStat("Berjalan", $count['jalan'], "key-ready", "gudang sampai toko"); ?>
+            <?php dashStat("Selesai", $count['selesai'], "key-ok", "diterima"); ?>
+            <?php dashStat("Batal", $count['batal'], "key-empty", "tidak diproses"); ?>
+        </div>
+
         <?php foreach($dates as $date){ ?>
             <?php
             $summary = mysqli_query($conn, "SELECT products.product_id, products.brand, products.product_name, products.moq, order_items.qty
@@ -88,40 +120,59 @@ include "includes/header.php";
                 $list[$id]['qty'] = $list[$id]['qty'] + $item['qty'];
             }
             ?>
-            <div class="card">
-                <h3>Gabungan pesanan tanggal <?= e($date) ?> (batas jam <?= $deadlineHour ?>.00)</h3>
-                <table>
-                    <tr><th>Produk</th><th>Total dipesan</th><th>MOQ</th></tr>
+            <section class="panel panel-note batch">
+                <h2>Gabungan pesanan <?= e($date) ?></h2>
+                <p>Terkumpul dibanding MOQ. Batas jam <?= $deadlineHour ?>.00</p>
+                <div class="batch-list">
                     <?php foreach($list as $item){ ?>
-                        <tr><td><?= e($item['name']) ?></td><td><?= $item['qty'] ?></td><td><?= $item['moq'] ?></td></tr>
+                        <?php
+                        $percent = 100;
+                        if($item['moq'] > 0 && $item['qty'] < $item['moq']){
+                            $percent = (int) ($item['qty'] * 100 / $item['moq']);
+                        }
+                        ?>
+                        <div class="batch-item">
+                            <span><?= e($item['name']) ?></span>
+                            <b><?= $item['qty'] ?> / <?= $item['moq'] ?></b>
+                            <div class="batch-bar"><i style="width:<?= $percent ?>%"></i></div>
+                        </div>
                     <?php } ?>
-                </table>
-                <br>
+                </div>
                 <form method="post" action="admin_orders.php" onsubmit="return confirm('Tutup dan proses pesanan tanggal ini?')">
                     <input type="hidden" name="order_date" value="<?= e($date) ?>">
                     <button type="submit" class="btn btn-primary btn-sm">Proses Pesanan</button>
                 </form>
-            </div>
+            </section>
         <?php } ?>
 
-        <h2>Semua Pesanan</h2>
-        <div class="table-card">
-            <table>
-                <tr><th>No</th><th>Tanggal</th><th>Toko</th><th>Barang</th><th>Total</th><th>Pembayaran</th><th>Status</th></tr>
-                <?php if(mysqli_num_rows($orders) == 0){ ?>
-                    <tr><td colspan="7">Belum ada pesanan.</td></tr>
-                <?php } ?>
-                <?php while($order = mysqli_fetch_assoc($orders)){ ?>
-                    <tr>
-                        <td>#<?= $order['order_id'] ?></td>
-                        <td><?= e($order['order_date']) ?></td>
-                        <td><?= e($order['business_name']) ?></td>
-                        <td><?php $orderId = $order['order_id']; include "includes/order_items.php"; ?></td>
-                        <td><?= rupiah($order['total']) ?></td>
-                        <td><?= e($order['payment_method']) ?> - <?= e($order['payment_status']) ?></td>
-                        <td><span class="status-text"><?= e($order['status']) ?></span></td>
-                    </tr>
-                <?php } ?>
-            </table>
-        </div>
+        <section class="panel">
+            <?php dashTitle("Semua pesanan"); ?>
+            <div class="panel-tools">
+                <?php dashTabs("admin_orders.php", $tabs, $count, $filter); ?>
+            </div>
+            <div class="table-scroll">
+                <table class="dash-table">
+                    <tr><th>Toko</th><th>Barang</th><th>Total</th><th>Pembayaran</th><th>Status</th></tr>
+                    <?php if(count($rows) == 0){ ?>
+                        <tr><td colspan="5" class="dash-empty">Belum ada pesanan di bagian ini.</td></tr>
+                    <?php } ?>
+                    <?php foreach($rows as $order){ ?>
+                        <tr>
+                            <td>
+                                <div class="who">
+                                    <div>
+                                        <b><?= e($order['business_name']) ?></b>
+                                        <small>#<?= $order['order_id'] ?> &middot; <?= e($order['order_date']) ?></small>
+                                    </div>
+                                </div>
+                            </td>
+                            <td><?php $orderId = $order['order_id']; include "includes/order_items.php"; ?></td>
+                            <td><?= rupiah($order['total']) ?></td>
+                            <td><?= e($order['payment_method']) ?><small><?= e($order['payment_status']) ?></small></td>
+                            <td><span class="key key-<?= $dot[$order['group']] ?>"><?= e($order['status']) ?></span></td>
+                        </tr>
+                    <?php } ?>
+                </table>
+            </div>
+        </section>
 <?php include "includes/footer.php"; ?>

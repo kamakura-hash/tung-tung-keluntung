@@ -2,6 +2,7 @@
 require_once "includes/init.php";
 requireRole("admin");
 $title = "Admin - Produk";
+$dashboard = true;
 $error = "";
 $success = "";
 $editId = "";
@@ -65,9 +66,23 @@ $products = mysqli_query($conn, "SELECT products.*, categories.category_name FRO
 $fields = array("product_name" => "Nama Produk", "brand" => "Merek", "price" => "Harga", "unit" => "Satuan",
     "weight_kg" => "Berat (kg)", "moq" => "MOQ", "stock" => "Stok",
     "pack_content" => "Isi per Satuan (contoh: 40 bungkus)");
+$search = "";
+if(isset($_GET['q'])){
+    $search = trim($_GET['q']);
+}
+$rows = array();
+$allProducts = 0;
+while($product = mysqli_fetch_assoc($products)){
+    $allProducts = $allProducts + 1;
+    if($search == "" || stripos($product['brand'] . " " . $product['product_name'] . " " . $product['category_name'], $search) !== false){
+        $rows[] = $product;
+    }
+}
 include "includes/header.php";
 ?>
-        <div class="card">
+        <div class="dash-columns">
+            <section class="panel product-form">
+                <h2><?= $editId == "" ? "Tambah produk" : "Ubah produk" ?></h2>
             <form method="post" action="admin_products.php">
                 <input type="hidden" name="product_id" value="<?= e($editId) ?>">
                 <label for="category_id">Kategori</label>
@@ -87,25 +102,49 @@ include "includes/header.php";
                     <a class="btn btn-outline btn-sm" href="admin_products.php">Batal</a>
                 <?php } ?>
             </form>
-        </div>
-        <div class="table-card">
-            <table>
-                <tr><th>ID</th><th>Produk</th><th>Kategori</th><th>Harga</th><th>MOQ</th><th>Stok</th><th>Aksi</th></tr>
-                <?php while($product = mysqli_fetch_assoc($products)){ ?>
-                    <tr>
-                        <td><?= $product['product_id'] ?></td>
-                        <td><?= e($product['brand'] . " - " . $product['product_name']) ?></td>
-                        <td><?= e($product['category_name']) ?></td>
-                        <td><?= rupiah($product['price']) ?> / <?= e($product['unit']) ?></td>
-                        <td><?= $product['moq'] ?></td>
-                        <td><?= $product['stock'] ?></td>
-                        <td>
-                            <a class="btn btn-outline btn-sm" href="admin_products.php?edit=<?= $product['product_id'] ?>">Edit</a>
-                            <a class="btn btn-danger btn-sm" href="admin_products.php?delete=<?= $product['product_id'] ?>"
-                               onclick="return confirm('Hapus produk ini?')">Delete</a>
-                        </td>
-                    </tr>
-                <?php } ?>
-            </table>
+            </section>
+
+            <section class="panel product-list">
+                <?php dashTitle("Daftar produk", count($rows)); ?>
+                <div class="panel-tools">
+                    <form method="get" action="admin_products.php" class="dash-search">
+                        <input type="text" name="q" value="<?= e($search) ?>" placeholder="Cari produk atau kategori">
+                        <button type="submit" class="btn btn-outline btn-sm">Cari</button>
+                    </form>
+                </div>
+                <div class="table-scroll">
+                    <table class="dash-table">
+                        <tr><th>Produk</th><th>Harga</th><th>MOQ</th><th>Stok</th><th>Aksi</th></tr>
+                        <?php if(count($rows) == 0){ ?>
+                            <tr><td colspan="5" class="dash-empty">Tidak ada produk yang cocok.</td></tr>
+                        <?php } ?>
+                        <?php foreach($rows as $product){ ?>
+                            <tr>
+                                <td>
+                                    <div class="who">
+                                        <span class="thumb">
+                                            <?php if($product['image'] != ""){ ?><img src="assets/img/produk/<?= e($product['image']) ?>" alt=""><?php } ?>
+                                        </span>
+                                        <div>
+                                            <b><?= e($product['brand'] . " - " . $product['product_name']) ?></b>
+                                            <small><?= e($product['category_name']) ?></small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><?= rupiah($product['price']) ?><small>per <?= e($product['unit']) ?></small></td>
+                                <td><?= $product['moq'] ?></td>
+                                <td><?= $product['stock'] ?></td>
+                                <td>
+                                    <div class="row-actions">
+                                        <a class="btn btn-outline btn-sm" href="admin_products.php?edit=<?= $product['product_id'] ?>">Edit</a>
+                                        <a class="btn btn-outline btn-sm btn-cancel" href="admin_products.php?delete=<?= $product['product_id'] ?>"
+                                           onclick="return confirm('Hapus produk ini?')">Hapus</a>
+                                    </div>
+                                </td>
+                            </tr>
+                        <?php } ?>
+                    </table>
+                </div>
+            </section>
         </div>
 <?php include "includes/footer.php"; ?>

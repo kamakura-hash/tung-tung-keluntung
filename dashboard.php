@@ -66,10 +66,18 @@ if($_SERVER['REQUEST_METHOD'] == "POST" && isset($_POST['item_id'])){
     } else if($description == ""){
         $error = "Keterangan harus diisi";
     } else{
-        $stmt = mysqli_prepare($conn, "INSERT INTO complaints (item_id, complaint_type, qty, description) VALUES (?, ?, ?, ?)");
-        mysqli_stmt_bind_param($stmt, "isis", $itemId, $type, $qty, $description);
-        mysqli_stmt_execute($stmt);
-        $success = "Laporan dikirim ke distributor.";
+        $photo = saveUpload("photo", "laporan_" . $itemId);
+        $chosen = isset($_FILES['photo']) && $_FILES['photo']['name'] != "";
+        // barang rusak atau tidak sesuai wajib difoto; barang kurang boleh tanpa foto
+        if($photo == "" && ($chosen || $type != "Kurang")){
+            $error = "Upload foto bukti barang .jpg atau .png (maksimal 2MB)";
+        } else{
+            $today = date("Y-m-d");
+            $stmt = mysqli_prepare($conn, "INSERT INTO complaints (item_id, complaint_type, qty, description, photo, created_date) VALUES (?, ?, ?, ?, ?, ?)");
+            mysqli_stmt_bind_param($stmt, "isisss", $itemId, $type, $qty, $description, $photo, $today);
+            mysqli_stmt_execute($stmt);
+            $success = "Laporan dikirim ke distributor.";
+        }
     }
 }
 
@@ -342,7 +350,7 @@ include "includes/header.php";
             ?>
             <div class="card">
                 <h3>Lapor Masalah Pesanan #<?= $reportId ?></h3>
-                <form method="post" action="dashboard.php?report=<?= $reportId ?>">
+                <form method="post" action="dashboard.php?report=<?= $reportId ?>" enctype="multipart/form-data">
                     <label for="item_id">Barang</label>
                     <?php
                     $itemList = array();
@@ -357,6 +365,8 @@ include "includes/header.php";
                     <input type="number" id="qty" name="qty" min="1">
                     <label for="description">Keterangan</label>
                     <textarea id="description" name="description"></textarea>
+                    <label for="photo">Foto Bukti (.jpg / .png, wajib jika rusak atau tidak sesuai)</label>
+                    <input type="file" id="photo" name="photo">
                     <button type="submit" class="btn btn-primary btn-sm">Kirim Laporan</button>
                 </form>
             </div>
@@ -373,7 +383,7 @@ include "includes/header.php";
             <h2>Laporan Saya</h2>
             <div class="table-card">
                 <table>
-                    <tr><th>Pesanan</th><th>Barang</th><th>Masalah</th><th>Keterangan</th><th>Penanganan</th><th>Status</th></tr>
+                    <tr><th>Pesanan</th><th>Barang</th><th>Masalah</th><th>Keterangan</th><th>Penanganan</th><th>Status</th><th>Detail</th></tr>
                     <?php while($row = mysqli_fetch_assoc($complaints)){ ?>
                         <tr>
                             <td>#<?= $row['order_id'] ?></td>
@@ -382,6 +392,7 @@ include "includes/header.php";
                             <td><?= e($row['description']) ?></td>
                             <td><?= e($row['resolution']) ?></td>
                             <td><?= e($row['status']) ?></td>
+                            <td><a href="laporan.php?id=<?= $row['complaint_id'] ?>">Lihat</a></td>
                         </tr>
                     <?php } ?>
                 </table>

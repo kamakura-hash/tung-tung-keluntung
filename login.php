@@ -30,6 +30,8 @@ if($_SERVER['REQUEST_METHOD'] == "POST"){
             $error = "Email atau password salah";
         } else if($user['status'] != "verified"){
             $status = $user['status'];
+        } else if($user['role'] != "admin" && $user['role'] != "distributor" && $user['role'] != "member"){
+            $error = "Akun ini sudah tidak dipakai";
         } else{
             $_SESSION['user_id'] = $user['user_id'];
             $_SESSION['name'] = $user['name'];
@@ -47,8 +49,6 @@ if($_SERVER['REQUEST_METHOD'] == "POST"){
                 header("Location: admin_members.php");
             } else if($user['role'] == "distributor"){
                 header("Location: distributor_orders.php");
-            } else if($user['role'] == "3pl"){
-                header("Location: delivery.php");
             } else{
                 // anggota yang belum punya membership ditawari paket dulu
                 $userId = (int) $user['user_id'];

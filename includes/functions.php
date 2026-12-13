@@ -247,6 +247,9 @@ function userRole(){
     }
     return "guest";
 }
+// akun distributor adalah PT Indomarco: yang dipasok hanya mi instan Indofood (Mie Sedaap buatan Wings, jadi tidak ikut)
+$supplierFilter = "brand IN ('Indomie', 'Pop Mie')";
+
 function requireRole($role){
     if(userRole() != $role){
         header("Location: login.php");

@@ -7,9 +7,6 @@ if(userRole() == "admin"){
 } else if(userRole() == "distributor"){
     header("Location: distributor_orders.php");
     exit();
-} else if(userRole() == "3pl"){
-    header("Location: delivery.php");
-    exit();
 }
 $title = "Tung Tung Keluntung";
 $today = date("l");

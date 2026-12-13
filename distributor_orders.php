@@ -2,6 +2,7 @@
 require_once "includes/init.php";
 requireRole("distributor");
 $title = "Distributor - Pesanan";
+$dashboard = true;
 $error = "";
 $success = "";
 
@@ -36,45 +37,159 @@ if($_SERVER['REQUEST_METHOD'] == "POST"){
         $success = "Barang dikirim ke depo TTK. Selanjutnya diambil kurir ekspedisi.";
     }
 }
-$orders = mysqli_query($conn, "SELECT orders.*, users.business_name FROM orders JOIN users ON orders.user_id = users.user_id
+// nama status untuk distributor, warna titiknya, dan kelompok tab
+$statusText = array("Diteruskan" => "Perlu disiapkan", "Disiapkan" => "Siap ke depo", "Di Depo" => "Di depo",
+    "Dikirim" => "Diantar kurir", "Tiba" => "Tiba di toko", "Diterima" => "Selesai");
+$statusDot = array("Diteruskan" => "todo", "Disiapkan" => "ready", "Di Depo" => "depo",
+    "Dikirim" => "road", "Tiba" => "road", "Diterima" => "done");
+$tabs = array("semua" => "Semua", "todo" => "Perlu disiapkan", "ready" => "Siap ke depo", "depo" => "Di depo",
+    "road" => "Diantar", "done" => "Selesai");
+$filter = "semua";
+if(isset($_GET['filter']) && isset($tabs[$_GET['filter']])){
+    $filter = $_GET['filter'];
+}
+$search = "";
+if(isset($_GET['q'])){
+    $search = trim($_GET['q']);
+}
+
+$result = mysqli_query($conn, "SELECT orders.*, users.business_name FROM orders JOIN users ON orders.user_id = users.user_id
     WHERE orders.status != 'Menunggu' AND orders.status != 'Tidak diproses' AND orders.status != 'Dibatalkan' ORDER BY orders.order_id DESC");
+$count = array("semua" => 0, "todo" => 0, "ready" => 0, "depo" => 0, "road" => 0, "done" => 0);
+// pesanan yang menunggu tindakan ditaruh paling atas
+$urgent = array();
+$others = array();
+while($row = mysqli_fetch_assoc($result)){
+    if(!isset($statusDot[$row['status']])){
+        continue;
+    }
+    $group = $statusDot[$row['status']];
+    $count['semua'] = $count['semua'] + 1;
+    $count[$group] = $count[$group] + 1;
+    if(($filter == "semua" || $filter == $group)
+        && ($search == "" || stripos($row['business_name'] . " #" . $row['order_id'] . " " . $row['address'], $search) !== false)){
+        if($group == "todo" || $group == "ready"){
+            $urgent[] = $row;
+        } else{
+            $others[] = $row;
+        }
+    }
+}
+$rows = array_merge($urgent, $others);
+
+// barang yang harus disiapkan: dijumlahkan dari semua pesanan yang belum disiapkan
+$needs = mysqli_query($conn, "SELECT products.brand, products.product_name, products.unit, products.stock, SUM(order_items.qty) AS qty
+    FROM order_items JOIN orders ON order_items.order_id = orders.order_id
+    JOIN products ON order_items.product_id = products.product_id
+    WHERE orders.status = 'Diteruskan' AND order_items.status = 'diteruskan'
+    GROUP BY products.product_id, products.brand, products.product_name, products.unit, products.stock ORDER BY qty DESC");
+
 include "includes/header.php";
 ?>
-        <div class="table-card">
-            <table>
-                <tr><th>No</th><th>Toko</th><th>Alamat</th><th>Barang</th><th>Status</th><th>Aksi</th></tr>
-                <?php if(mysqli_num_rows($orders) == 0){ ?>
-                    <tr><td colspan="6">Belum ada pesanan masuk.</td></tr>
-                <?php } ?>
-                <?php while($order = mysqli_fetch_assoc($orders)){ ?>
-                    <?php
-                    $action = "";
-                    $label = "";
-                    if($order['status'] == "Diteruskan"){
-                        $action = "prepare";
-                        $label = "Konfirmasi & Siapkan";
-                    } else if($order['status'] == "Disiapkan"){
-                        $action = "send";
-                        $label = "Kirim ke Depo";
-                    }
-                    ?>
-                    <tr>
-                        <td>#<?= $order['order_id'] ?></td>
-                        <td><?= e($order['business_name']) ?></td>
-                        <td><?= e($order['address']) ?></td>
-                        <td><?php $orderId = $order['order_id']; include "includes/order_items.php"; ?></td>
-                        <td><span class="status-text"><?= e($order['status']) ?></span></td>
-                        <td>
-                            <?php if($action != ""){ ?>
-                                <form method="post" action="distributor_orders.php">
-                                    <input type="hidden" name="order_id" value="<?= $order['order_id'] ?>">
-                                    <input type="hidden" name="action" value="<?= $action ?>">
-                                    <button type="submit" class="btn btn-primary btn-sm"><?= e($label) ?></button>
-                                </form>
-                            <?php } ?>
-                        </td>
-                    </tr>
-                <?php } ?>
-            </table>
+        <div class="stat-row">
+            <div class="stat"><p>Perlu disiapkan</p><b><?= $count['todo'] ?></b><span class="key key-low">tunggu kamu</span></div>
+            <div class="stat"><p>Siap ke depo</p><b><?= $count['ready'] ?></b><span class="key key-ready">belum dikirim</span></div>
+            <div class="stat"><p>Di depo</p><b><?= $count['depo'] ?></b><span class="key key-depo">tunggu kurir</span></div>
+            <div class="stat"><p>Diantar</p><b><?= $count['road'] ?></b><span class="key key-road">ke toko</span></div>
+            <div class="stat"><p>Selesai</p><b><?= $count['done'] ?></b><span class="key key-ok">diterima</span></div>
+        </div>
+
+        <div class="dash-columns">
+            <section class="panel">
+                <?php dashTitle("Pesanan masuk", $count['semua']); ?>
+                <div class="panel-tools">
+                    <div class="filter-tabs">
+                        <?php foreach($tabs as $key => $label){ ?>
+                            <a href="distributor_orders.php?filter=<?= $key ?>"<?php if($filter == $key){ echo ' class="filter-active"'; } ?>><?= $label ?> <span><?= $count[$key] ?></span></a>
+                        <?php } ?>
+                    </div>
+                    <form method="get" action="distributor_orders.php" class="dash-search">
+                        <input type="hidden" name="filter" value="<?= $filter ?>">
+                        <input type="text" name="q" value="<?= e($search) ?>" placeholder="Cari toko atau nomor">
+                        <button type="submit" class="btn btn-outline btn-sm">Cari</button>
+                    </form>
+                </div>
+                <div class="table-scroll">
+                    <table class="dash-table">
+                        <tr><th>Toko</th><th>Barang</th><th>Status</th><th>Aksi</th></tr>
+                        <?php if(count($rows) == 0){ ?>
+                            <tr><td colspan="4" class="dash-empty"><?= $count['semua'] == 0 ? "Belum ada pesanan masuk. Pesanan muncul di sini setelah Admin meneruskannya." : "Tidak ada pesanan yang cocok." ?></td></tr>
+                        <?php } ?>
+                        <?php foreach($rows as $order){ ?>
+                            <?php
+                            $action = "";
+                            $label = "";
+                            if($order['status'] == "Diteruskan"){
+                                $action = "prepare";
+                                $label = "Konfirmasi & Siapkan";
+                            } else if($order['status'] == "Disiapkan"){
+                                $action = "send";
+                                $label = "Kirim ke Depo";
+                            }
+                            $orderId = (int) $order['order_id'];
+                            $weight = mysqli_fetch_assoc(mysqli_query($conn, "SELECT SUM(order_items.qty * products.weight_kg) AS kg FROM order_items
+                                JOIN products ON order_items.product_id = products.product_id
+                                WHERE order_items.order_id = $orderId AND order_items.status != 'batal'"));
+                            ?>
+                            <tr>
+                                <td>
+                                    <div class="who">
+                                        <div>
+                                            <b><?= e($order['business_name']) ?></b>
+                                            <small>#<?= $orderId ?> &middot; <?= e($order['address']) ?></small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td><?php include "includes/order_items.php"; ?><small><?= (float) $weight['kg'] ?> kg</small></td>
+                                <td><span class="key key-<?= $statusDot[$order['status']] ?>"><?= $statusText[$order['status']] ?></span></td>
+                                <td>
+                                    <?php if($action != ""){ ?>
+                                        <form method="post" action="distributor_orders.php?filter=<?= $filter ?>">
+                                            <input type="hidden" name="order_id" value="<?= $orderId ?>">
+                                            <input type="hidden" name="action" value="<?= $action ?>">
+                                            <button type="submit" class="btn btn-primary btn-sm"><?= e($label) ?></button>
+                                        </form>
+                                    <?php } ?>
+                                </td>
+                            </tr>
+                        <?php } ?>
+                    </table>
+                </div>
+                <p class="panel-foot">Menampilkan <?= count($rows) ?> dari <?= $count['semua'] ?> pesanan</p>
+            </section>
+
+            <div class="dash-right">
+                <section class="panel">
+                    <h2>Harus disiapkan</h2>
+                    <?php if(mysqli_num_rows($needs) == 0){ ?>
+                        <p class="panel-foot">Tidak ada barang yang menunggu disiapkan.</p>
+                    <?php } ?>
+                    <?php while($need = mysqli_fetch_assoc($needs)){ ?>
+                        <div class="need">
+                            <div>
+                                <b><?= e($need['brand'] . " " . $need['product_name']) ?></b>
+                                <?php if($need['stock'] < $need['qty']){ ?>
+                                    <small class="need-short">Stok kurang: <?= $need['stock'] ?> <?= e($need['unit']) ?></small>
+                                <?php } else{ ?>
+                                    <small>Stok <?= $need['stock'] ?> <?= e($need['unit']) ?></small>
+                                <?php } ?>
+                            </div>
+                            <span><?= $need['qty'] ?> <?= e($need['unit']) ?></span>
+                        </div>
+                    <?php } ?>
+                </section>
+
+                <section class="panel panel-note">
+                    <h2>Alur pengiriman</h2>
+                    <p>Jumlah pesanan di tiap tahap</p>
+                    <ol class="ladder">
+                        <li<?php if($count['todo'] > 0){ echo ' class="ladder-on"'; } ?>><span>Disiapkan gudang</span><b><?= $count['todo'] ?></b></li>
+                        <li<?php if($count['ready'] > 0){ echo ' class="ladder-on"'; } ?>><span>Dikirim ke depo</span><b><?= $count['ready'] ?></b></li>
+                        <li<?php if($count['depo'] > 0){ echo ' class="ladder-on"'; } ?>><span>Diambil kurir</span><b><?= $count['depo'] ?></b></li>
+                        <li<?php if($count['road'] > 0){ echo ' class="ladder-on"'; } ?>><span>Diantar ke toko</span><b><?= $count['road'] ?></b></li>
+                    </ol>
+                    <p class="ladder-depo">Depo: <?= e($depot) ?></p>
+                </section>
+            </div>
         </div>
 <?php include "includes/footer.php"; ?>

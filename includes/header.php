@@ -25,7 +25,7 @@ if(userRole() == "admin"){
     if(isset($_SESSION['cart'])){
         $orderLabel = "Keranjang (" . count($_SESSION['cart']) . ")";
     }
-    $menu = array("Beranda" => "index.php", "Membership" => "membership.php", $orderLabel => "order.php", "Pesanan Saya" => "dashboard.php");
+    $menu = array("Beranda" => "beranda.php", "Membership" => "membership.php", $orderLabel => "order.php", "Pesanan Saya" => "dashboard.php");
 } else if(userRole() == "distributor"){
     $menu = array("Pesanan" => "distributor_orders.php", "Stok" => "distributor_stock.php",
         "Laporan" => "distributor_reports.php");
@@ -54,7 +54,7 @@ if(userRole() == "admin" || userRole() == "distributor"){
 }
 // admin dan distributor mengelola, bukan berbelanja: tanpa kolom cari, menu berbentuk tab
 $isStaff = userRole() == "admin" || userRole() == "distributor";
-$homeLink = "index.php";
+$homeLink = userRole() == "member" ? "beranda.php" : "index.php";
 if($isStaff){
     foreach($menu as $link){
         $homeLink = $link;
@@ -76,17 +76,29 @@ if($activeLink == "paket.php"){
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>TTK - <?= e($title) ?></title>
     <link rel="stylesheet" href="assets/css/style.css?v=14">
+    <?php if(isset($landing)){ ?>
+    <link rel="stylesheet" href="assets/css/landing.css?v=2">
+    <?php } ?>
 </head>
-<body>
+<body<?php if(isset($landing)){ echo ' id="atas" class="lp-page"'; } ?>>
     <div class="navbar">
         <div class="layout navbar-inner">
-            <a class="logo" href="<?= $homeLink ?>"><img src="assets/img/logo.png" alt="Tung Tung Keluntung"></a>
+            <a class="logo" href="<?= isset($landing) ? '#atas' : $homeLink ?>"><img src="assets/img/logo.png" alt="Tung Tung Keluntung"></a>
             <?php if(count($menu) > 0){ ?>
                 <div class="tabs">
                     <?php foreach($menu as $label => $link){ ?>
                         <a href="<?= $link ?>"<?php if($activeLink == $link){ echo ' class="tab-active"'; } ?>><?= $label ?></a>
                     <?php } ?>
                 </div>
+            <?php } else if(isset($landing)){ ?>
+                <nav class="tabs" id="lpNavTabs" aria-label="Navigasi bagian landing page">
+                    <a href="#jadwal">Jadwal Belanja</a>
+                    <a href="#produk-hari-ini">Produk Hari Ini</a>
+                    <a href="#kenapa-ttk">Kenapa TTK</a>
+                    <a href="#keunggulan">Ekosistem</a>
+                    <a href="#membership">Membership</a>
+                    <a href="#cara-belanja">Cara Belanja</a>
+                </nav>
             <?php } else{ ?>
                 <?php include "includes/search_bar.php"; ?>
             <?php } ?>
@@ -100,14 +112,18 @@ if($activeLink == "paket.php"){
                 <?php } ?>
             </div>
         </div>
-        <?php if(count($menu) > 0 && !$isStaff){ ?>
+        <?php if(count($menu) > 0 && !$isStaff && !isset($landing)){ ?>
             <div class="layout search-row">
                 <?php include "includes/search_bar.php"; ?>
             </div>
         <?php } ?>
     </div>
     <?php if(isset($heroFile)){ include $heroFile; } ?>
+    <?php if(isset($landing)){ ?>
+    <div class="lp-main">
+    <?php } else{ ?>
     <div class="layout container<?php if(isset($dashboard)){ echo ' dash'; } ?>">
+    <?php } ?>
         <?php if(!isset($hideTitle) && !isset($dashboard)){ ?>
             <h1><?= e($title) ?></h1>
         <?php } ?>

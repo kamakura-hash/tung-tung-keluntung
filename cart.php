@@ -49,6 +49,8 @@ if($_SERVER['REQUEST_METHOD'] == "POST"){
         $back = "katalog.php?category_id=" . (int) $_POST['category_id'];
     } else if($_POST['from'] == "order.php"){
         $back = "order.php";
+    } else if($_POST['from'] == "beranda.php"){
+        $back = "beranda.php";
     }
     $productId = (int) $_POST['product_id'];
     $product = mysqli_fetch_assoc(mysqli_query($conn, "SELECT * FROM products WHERE product_id = $productId"));

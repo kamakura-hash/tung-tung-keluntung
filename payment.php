@@ -17,6 +17,7 @@ $stmt = mysqli_prepare($conn, "SELECT * FROM orders WHERE order_id = ? AND user_
 mysqli_stmt_bind_param($stmt, "ii", $orderId, $userId);
 mysqli_stmt_execute($stmt);
 $order = mysqli_fetch_assoc(mysqli_stmt_get_result($stmt));
+
 //Ditolak kalau pesanannya COD, sudah dibayar, atau sudah tidak berstatus Menunggu
 if(!$order || $order['payment_method'] == "COD" || $order['payment_status'] != "belum bayar" || $order['status'] != "Menunggu"){
     header("Location: dashboard.php");

@@ -6,6 +6,7 @@ $dashboard = true;
 $success = "";
 //Pilihan penanganan yang boleh dipakai
 $resolutions = array("Ganti barang", "Kirim kekurangan", "Pengembalian dana", "Ditolak");
+
 //Jalan waktu button Simpan ditekan. Cara ini diajarkan di PPT sesi 8 tentang kirim data form pakai GET dan POST
 if($_SERVER['REQUEST_METHOD'] == "POST"){
     $complaintId = (int) $_POST['complaint_id'];

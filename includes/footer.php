@@ -1,7 +1,7 @@
     <!--Penutup div container yang dibuka di header.php-->
     </div>
     <footer class="footer">
-        <!--Footer versi toko dan tamu, disusun 3 kolom. Code ini sama kayak materi PPT sesi 4 tentang menyusun layout pakai grid-->
+        <!--Footer versi toko dan tamu yang disusun 3 kolom. Code ini sama kayak materi PPT sesi 4 tentang menyusun layout pakai grid-->
         <?php if(!$isStaff){ ?>
             <div class="layout footer-grid">
                 <div>

@@ -19,6 +19,7 @@ if(!$report || (userRole() == "member" && $report['user_id'] != $_SESSION['user_
 $supplier = mysqli_fetch_assoc(mysqli_query($conn, "SELECT business_name, email, phone FROM users WHERE role = 'distributor' LIMIT 1"));
 //Link Kembali disesuaikan dengan role yang membuka. Ini pakai ilmu dari PPT sesi 7 soal percabangan if dan switch
 $back = "dashboard.php";
+
 if(userRole() == "admin"){
     $back = "admin_report.php";
 } else if(userRole() == "distributor"){

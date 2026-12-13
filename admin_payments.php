@@ -4,6 +4,7 @@ requireRole("admin");
 $title = "Admin - Verifikasi Pembayaran";
 $dashboard = true;
 $success = "";
+
 //Jalan waktu Admin klik Setujui atau Tolak. Masih ingat kirim data form pakai GET dan POST di PPT sesi 8? Nah, itu dipakai di sini
 if($_SERVER['REQUEST_METHOD'] == "POST"){
     //ID pembayaran dan keputusan Admin
@@ -24,6 +25,7 @@ if($_SERVER['REQUEST_METHOD'] == "POST"){
         $success = "Status pembayaran diperbarui";
     }
 }
+
 //Data pembayaran digabung dengan pesanan dan nama tokonya. Referensinya PPT sesi 9 bagian JOIN antar table
 $payments = mysqli_query($conn, "SELECT payments.*, orders.payment_method, orders.total, users.business_name FROM payments JOIN orders ON payments.order_id = orders.order_id JOIN users ON orders.user_id = users.user_id ORDER BY payments.payment_id DESC");
 $tabs = array("semua" => "Semua", "pending" => "Menunggu", "approved" => "Disetujui", "rejected" => "Ditolak");

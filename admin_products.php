@@ -30,6 +30,7 @@ if(isset($_GET['edit'])){
         $form = $row;
     }
 }
+
 //Simpan produk, baik tambah maupun ubah. Bisa dilihat lagi di PPT sesi 11, materi form tambah data
 if($_SERVER['REQUEST_METHOD'] == "POST"){
     $editId = $_POST['product_id'];

@@ -4,6 +4,7 @@ require_once "includes/init.php";
 requireRole("member");
 //ID toko yang sedang login
 $userId = (int) $_SESSION['user_id'];
+
 //Membership habis, arahkan ke page status membership
 if(!hasActiveMembership($conn, $userId)){
     header("Location: membership.php");
@@ -19,6 +20,7 @@ $isOpen = date("H") < $deadlineHour;
 $result = mysqli_query($conn, "SELECT products.*, categories.category_name, categories.requires_prepay, categories.allow_dp FROM products JOIN categories ON products.category_id = categories.category_id JOIN schedules ON categories.category_id = schedules.category_id WHERE schedules.day_name = '$today' ORDER BY categories.category_name ASC, products.brand ASC");
 $products = array();
 //Hasil query dipindahkan ke array supaya bisa dipakai berulang
+
 while($row = mysqli_fetch_assoc($result)){
     $products[] = $row;
 }
@@ -49,6 +51,7 @@ foreach($products as $product){
     }
 }
 //Produk yang sudah tidak dijual hari ini otomatis keluar dari cart
+
 if(count($kept) > 0){
     //Cart di session diperbarui dengan barang yang masih valid
     $_SESSION['cart'] = $kept;

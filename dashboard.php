@@ -7,6 +7,7 @@ $error = "";
 $success = "";
 //ID toko yang sedang login
 $userId = (int) $_SESSION['user_id'];
+
 //Pesan sukses dibaca dari URL, misalnya sesudah membuat pesanan atau membayar. Code ini sama kayak materi PPT sesi 8 tentang kirim data form pakai GET dan POST
 if(isset($_GET['message'])){
     if($_GET['message'] == "ordered"){

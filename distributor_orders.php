@@ -5,6 +5,7 @@ $title = "Distributor - Pesanan";
 $dashboard = true;
 $error = "";
 $success = "";
+
 //Dua aksi distributor: Siapkan dan Kirim ke Depo. Code ini sama kayak materi PPT sesi 8 tentang kirim data form pakai GET dan POST
 if($_SERVER['REQUEST_METHOD'] == "POST"){
     $orderId = (int) $_POST['order_id'];

@@ -10,6 +10,7 @@ $packages = membershipPackages();
 $pending = mysqli_num_rows(mysqli_query($conn, "SELECT membership_id FROM memberships WHERE user_id = $userId AND status = 'pending'")) > 0;
 $canBuy = !$pending && !hasActiveMembership($conn, $userId);
 //Proses pembelian paket. Bisa dilihat lagi di PPT sesi 8, materi kirim data form pakai GET dan POST
+
 if($_SERVER['REQUEST_METHOD'] == "POST" && $canBuy){
     //Belum ada paket yang dipilih
     $choice = null;

@@ -181,3 +181,4 @@ $pendingMember = countRows($conn, "SELECT COUNT(*) FROM memberships WHERE status
             </div>
         </section>
 <?php include "includes/footer.php"; ?>
+

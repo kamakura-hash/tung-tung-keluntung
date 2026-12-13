@@ -7,6 +7,7 @@ if(!hasActiveMembership($conn, $_SESSION['user_id'])){
     header("Location: paket.php");
     exit();
 }
+
 //Bagian pertama: perubahan yang datang dari page Keranjang. Cart disimpan di session, ID produk jadi key. Masih ingat session di PPT sesi 7? Nah, itu dipakai di sini
 if($_SERVER['REQUEST_METHOD'] == "POST" && isset($_POST['qty'])){
     //Jumlah yang diketik manual disimpan, asal angkanya lebih dari 0. Cara ini diajarkan di PPT sesi 7 tentang perulangan (looping)

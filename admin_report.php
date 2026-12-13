@@ -23,6 +23,7 @@ $transactionValue = 0;
 $perStatus = array();
 //Hitung jumlah pesanan per status. Nilai transaksi tidak menghitung yang menunggu atau batal. Masih ingat operator hitung-hitungan di PPT sesi 7? Nah, itu dipakai di sini
 $result = mysqli_query($conn, "SELECT status, total FROM orders");
+
 while($row = mysqli_fetch_assoc($result)){
     $status = $row['status'];
     if(!isset($perStatus[$status])){

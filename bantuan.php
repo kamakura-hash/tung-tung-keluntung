@@ -5,7 +5,7 @@ $title = "Bantuan";
 $schedule = mysqli_query($conn, "SELECT categories.category_name, schedules.day_name FROM schedules JOIN categories ON schedules.category_id = categories.category_id ORDER BY schedules.schedule_id ASC");
 include "includes/header.php";
 ?>
-        <!--Tiap card punya id, jadi link di footer bisa langsung lompat ke bagiannya. Ini pakai ilmu dari PPT sesi 3 soal id dan class di CSS-->
+        <!--Tiap card punya id, jadi link di footer bisa langsung lompat ke bagiannya. Ini ngambil dari PPT sesi 3 soal id dan class di CSS-->
         <div class="card" id="tentang">
             <h2>Tentang TTK</h2>
             <p>Tung Tung Keluntung menggabungkan pesanan toko kelontong, korporasi, dan yayasan supaya bisa memenuhi minimum order distributor</p>

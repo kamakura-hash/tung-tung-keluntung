@@ -1,13 +1,14 @@
                 <!--Satu card produk. File ini di-include berulang, dipakai di home dan katalog-->
                 <div class="card doctor-card product-card">
                     <div class="product-body">
-                        <!--Gambar dan nama produk bisa diklik untuk buka detailnya, ID produk dikirim lewat URL. Ini pakai ilmu dari PPT sesi 8 soal method GET dan POST-->
+                        <!--Gambar dan nama produk bisa diklik untuk buka detailnya, ID produk dikirim lewat URL. Ini pakai materi dari PPT sesi 8 soal method GET dan POST-->
                         <a href="produk.php?product_id=<?= $product['product_id'] ?>">
                             <!--Gambar hanya ditampilkan kalau produknya punya file gambar-->
                             <?php if($product['image'] != ""){ ?>
                                 <img class="product-image" src="assets/img/produk/<?= e($product['image']) ?>" alt="<?= e($product['brand']) ?>">
                             <?php } ?>
                         </a>
+                        
                         <span class="product-tag">Min. gabungan <?= $product['moq'] ?> <?= e($product['unit']) ?></span>
                         <a class="product-name" href="produk.php?product_id=<?= $product['product_id'] ?>"><?= e($product['brand']) ?> <?= e($product['product_name']) ?></a>
                         <p class="price"><?= rupiah($product['price']) ?> /<?= e($product['unit']) ?></p>

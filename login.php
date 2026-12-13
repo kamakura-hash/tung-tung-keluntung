@@ -6,12 +6,14 @@ if(isLoggedIn()){
     header("Location: index.php");
     exit();
 }
+
 //Variabel disiapkan dulu dengan nilai kosong supaya tidak error waktu ditampilkan
 $title = "Login";
 $error = "";
 $success = "";
 $email = "";
 $status = "";
+
 //Kalau dulu pernah centang "Ingat email saya", emailnya diisikan otomatis dari cookie. Bisa dilihat lagi di PPT sesi 7, materi cookies
 if(isset($_COOKIE['ttk_email'])){
     $email = $_COOKIE['ttk_email'];

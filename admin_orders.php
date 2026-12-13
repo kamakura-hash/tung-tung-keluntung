@@ -107,15 +107,20 @@ include "includes/header.php";
 
         <?php foreach($dates as $date){ ?>
             <?php
-            $summary = mysqli_query($conn, "SELECT products.product_id, products.brand, products.product_name, products.moq, order_items.qty
+            $summary = mysqli_query($conn, "SELECT products.product_id, products.brand, products.product_name, products.moq, order_items.qty,
+                    categories.category_id, categories.category_name
                 FROM order_items JOIN orders ON order_items.order_id = orders.order_id
                 JOIN products ON order_items.product_id = products.product_id
-                WHERE orders.order_date = '$date' AND orders.status = 'Menunggu' ORDER BY products.brand ASC");
+                JOIN categories ON products.category_id = categories.category_id
+                WHERE orders.order_date = '$date' AND orders.status = 'Menunggu' ORDER BY categories.category_id ASC, products.brand ASC");
             $list = array();
+            // kategori yang ada di gabungan ini, untuk keterangan warna
+            $legend = array();
             while($item = mysqli_fetch_assoc($summary)){
                 $id = $item['product_id'];
+                $legend[$item['category_id']] = $item['category_name'];
                 if(!isset($list[$id])){
-                    $list[$id] = array("name" => $item['brand'] . " " . $item['product_name'], "moq" => $item['moq'], "qty" => 0);
+                    $list[$id] = array("name" => $item['brand'] . " " . $item['product_name'], "moq" => $item['moq'], "qty" => 0, "category" => $item['category_id']);
                 }
                 $list[$id]['qty'] = $list[$id]['qty'] + $item['qty'];
             }
@@ -123,6 +128,11 @@ include "includes/header.php";
             <section class="panel panel-note batch">
                 <h2>Gabungan pesanan <?= e($date) ?></h2>
                 <p>Terkumpul dibanding MOQ. Batas jam <?= $deadlineHour ?>.00</p>
+                <ul class="batch-legend">
+                    <?php foreach($legend as $categoryId => $categoryName){ ?>
+                        <li><i class="cat-<?= $categoryId ?>"></i><?= e($categoryName) ?></li>
+                    <?php } ?>
+                </ul>
                 <div class="batch-list">
                     <?php foreach($list as $item){ ?>
                         <?php
@@ -134,7 +144,7 @@ include "includes/header.php";
                         <div class="batch-item">
                             <span><?= e($item['name']) ?></span>
                             <b><?= $item['qty'] ?> / <?= $item['moq'] ?></b>
-                            <div class="batch-bar"><i style="width:<?= $percent ?>%"></i></div>
+                            <div class="batch-bar"><i class="cat-<?= $item['category'] ?>" style="width:<?= $percent ?>%"></i></div>
                         </div>
                     <?php } ?>
                 </div>

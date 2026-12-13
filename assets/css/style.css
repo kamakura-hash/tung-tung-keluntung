@@ -2615,7 +2615,7 @@ html{
 /* bayangan semua kartu dashboard */
 .stat,
 .panel{
-    box-shadow: 0 6px 18px rgba(17, 24, 39, 0.10);
+    box-shadow: 0 6px 20px rgba(17, 24, 39, 0.16);
 }
 .stat p{
     color: #6b625b;
@@ -2861,6 +2861,102 @@ html{
 /* halaman Admin dan kurir */
 .dash-columns > div > .panel{
     margin-bottom: 12px;
+}
+/* kolom kiri dan kanan berakhir sejajar: kotak paling bawah mengisi sisa tinggi */
+.dash-columns.dash-equal{
+    align-items: stretch;
+}
+.dash-equal > div{
+    display: flex;
+    flex-direction: column;
+}
+.dash-equal > div > .panel:last-child{
+    flex: 1;
+    margin-bottom: 0;
+}
+/* jarak antar kotak yang tersusun ke bawah, sama dengan jarak antar kartu angka */
+.dash > .panel{
+    margin-bottom: 12px;
+}
+/* warna batang per kategori (nomor = category_id) dan keterangannya */
+.batch-legend{
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px 16px;
+    margin-top: 10px;
+    list-style: none;
+    font-size: 12px;
+}
+.batch-legend li{
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+.batch-legend i{
+    width: 10px;
+    height: 10px;
+    border-radius: 3px;
+    background-color: #6b625b;
+}
+.batch-legend i.cat-1,
+.batch-bar i.cat-1{
+    background-color: #2563eb;
+}
+.batch-legend i.cat-2,
+.batch-bar i.cat-2{
+    background-color: #ff862f;
+}
+.batch-legend i.cat-3,
+.batch-bar i.cat-3{
+    background-color: #7c3aed;
+}
+.batch-legend i.cat-4,
+.batch-bar i.cat-4{
+    background-color: #15803d;
+}
+.batch-legend i.cat-5,
+.batch-bar i.cat-5{
+    background-color: #b91c1c;
+}
+.batch-legend i.cat-6,
+.batch-bar i.cat-6{
+    background-color: #0891b2;
+}
+.batch-legend i.cat-7,
+.batch-bar i.cat-7{
+    background-color: #db2777;
+}
+/* tombol Proses Pesanan selebar kotaknya */
+.batch form .btn{
+    width: 100%;
+    padding-top: 12px;
+    padding-bottom: 12px;
+    text-align: center;
+    box-shadow: 0 4px 12px rgba(184, 67, 15, 0.28);
+}
+/* halaman dashboard dibuat lebih rapat supaya kotak bawah naik */
+.container.dash{
+    padding-top: 12px;
+}
+.dash .stat{
+    padding-top: 10px;
+    padding-bottom: 10px;
+}
+.dash .stat b{
+    margin-top: 2px;
+}
+.dash .panel{
+    padding-top: 14px;
+    padding-bottom: 14px;
+}
+.dash .dash-table th,
+.dash .dash-table td{
+    padding-top: 9px;
+    padding-bottom: 9px;
+}
+.dash .dash-table td.dash-empty{
+    padding-top: 26px;
+    padding-bottom: 26px;
 }
 .dash-link{
     color: #b8430f;

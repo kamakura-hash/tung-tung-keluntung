@@ -40,7 +40,7 @@ include "includes/header.php";
             <?php dashStat("Sedang diantar", count($drops), "key-road", "titik antar"); ?>
             <?php dashStat("Sudah diantar", $doneCount, "key-ok", "sampai di toko"); ?>
         </div>
-        <div class="dash-columns">
+        <div class="dash-columns dash-equal">
             <div>
                 <section class="panel">
                     <?php dashTitle("Rute multidrop", count($drops) . " titik"); ?>

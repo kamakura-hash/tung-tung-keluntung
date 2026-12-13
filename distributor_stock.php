@@ -8,7 +8,7 @@ if($_SERVER['REQUEST_METHOD'] == "POST"){
     $productId = (int) $_POST['product_id'];
     $stock = trim($_POST['stock']);
     if(!isOnlyNumbers($stock)){
-        $error = "Stok harus berupa angka.";
+        $error = "Stok harus berupa angka";
     } else{
         $stmt = mysqli_prepare($conn, "UPDATE products SET stock = ? WHERE product_id = ?");
         mysqli_stmt_bind_param($stmt, "ii", $stock, $productId);

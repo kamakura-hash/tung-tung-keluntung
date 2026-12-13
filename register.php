@@ -24,42 +24,42 @@ if($_SERVER['REQUEST_METHOD'] == "POST"){
     $address = trim($_POST['address']);
 
     if($name == ""){
-        $errors['name'] = "Nama harus diisi.";
+        $errors['name'] = "Nama harus diisi";
     }
     if($email == ""){
-        $errors['email'] = "Email harus diisi.";
+        $errors['email'] = "Email harus diisi";
     } else if(!filter_var($email, FILTER_VALIDATE_EMAIL)){
-        $errors['email'] = "Format email tidak valid.";
+        $errors['email'] = "Format email tidak valid";
     } else{
         $stmt = mysqli_prepare($conn, "SELECT user_id FROM users WHERE email = ?");
         mysqli_stmt_bind_param($stmt, "s", $email);
         mysqli_stmt_execute($stmt);
         if(mysqli_num_rows(mysqli_stmt_get_result($stmt)) > 0){
-            $errors['email'] = "Email sudah terdaftar.";
+            $errors['email'] = "Email sudah terdaftar";
         }
     }
     if(!isOnlyNumbers($phone) || strlen($phone) < 10 || strlen($phone) > 13){
-        $errors['phone'] = "Nomor telepon harus angka, 10 - 13 digit.";
+        $errors['phone'] = "Nomor telepon harus angka, 10 - 13 digit";
     }
     if(strlen($password) < 8){
-        $errors['password'] = "Password minimal 8 karakter.";
+        $errors['password'] = "Password minimal 8 karakter";
     }
     if($confirm != $password){
-        $errors['confirm'] = "Konfirmasi password harus sama.";
+        $errors['confirm'] = "Konfirmasi password harus sama";
     }
     if(!isset($types[$businessType])){
         $businessType = "toko";
     }
     if($businessName == ""){
-        $errors['business_name'] = "Nama usaha harus diisi.";
+        $errors['business_name'] = "Nama usaha harus diisi";
     }
     if($address == ""){
-        $errors['address'] = "Alamat harus diisi.";
+        $errors['address'] = "Alamat harus diisi";
     }
     if(count($errors) == 0){
         $document = saveUpload("document", "doc_" . $phone, true);
         if($document == ""){
-            $errors['document'] = "Upload dokumen .jpg, .png, atau .pdf (maksimal 2MB).";
+            $errors['document'] = "Upload dokumen .jpg, .png, atau .pdf (maksimal 2MB)";
         }
     }
     if(count($errors) == 0){

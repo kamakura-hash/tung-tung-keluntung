@@ -23,13 +23,13 @@ if($order['payment_method'] == "DP"){
 if($_SERVER['REQUEST_METHOD'] == "POST"){
     $amount = trim($_POST['amount']);
     if(!isOnlyNumbers($amount)){
-        $error = "Nominal transfer harus diisi dengan angka.";
+        $error = "Nominal transfer harus diisi dengan angka";
     } else if($amount < $due){
-        $error = "Nominal transfer kurang dari tagihan.";
+        $error = "Nominal transfer kurang dari tagihan";
     } else{
         $proof = saveUpload("proof", "proof_" . $orderId);
         if($proof == ""){
-            $error = "Upload bukti transfer .jpg atau .png (maksimal 2MB).";
+            $error = "Upload bukti transfer .jpg atau .png (maksimal 2MB)";
         } else{
             // bukti lama yang belum diverifikasi diganti dengan yang baru
             mysqli_query($conn, "DELETE FROM payments WHERE order_id = $orderId AND status = 'pending'");

@@ -13,7 +13,7 @@ if($_SERVER['REQUEST_METHOD'] == "POST"){
     mysqli_stmt_bind_param($stmt, "s", $date);
     mysqli_stmt_execute($stmt);
     if(mysqli_num_rows(mysqli_stmt_get_result($stmt)) > 0){
-        $error = "Masih ada pembayaran yang belum diverifikasi. Verifikasi dulu di menu Pembayaran.";
+        $error = "Masih ada pembayaran yang belum diverifikasi. Verifikasi dulu di menu Pembayaran";
     } else{
         $stmt = mysqli_prepare($conn, "SELECT order_items.item_id, order_items.order_id, order_items.product_id, order_items.qty,
             products.moq, orders.payment_method, orders.payment_status FROM order_items

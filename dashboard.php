@@ -32,13 +32,13 @@ if($_SERVER['REQUEST_METHOD'] == "POST" && isset($_POST['item_id'])){
         JOIN orders ON order_items.order_id = orders.order_id
         WHERE order_items.item_id = $itemId AND orders.user_id = $userId AND orders.status = 'Diterima' AND order_items.status = 'diteruskan'"));
     if(!$item){
-        $error = "Barang yang dilaporkan tidak ditemukan.";
+        $error = "Barang yang dilaporkan tidak ditemukan";
     } else if($type != "Kurang" && $type != "Rusak" && $type != "Tidak sesuai"){
-        $error = "Pilih jenis masalah.";
+        $error = "Pilih jenis masalah";
     } else if(!isOnlyNumbers($qty) || $qty < 1 || $qty > $item['qty']){
-        $error = "Jumlah bermasalah tidak sesuai jumlah pesanan.";
+        $error = "Jumlah bermasalah tidak sesuai jumlah pesanan";
     } else if($description == ""){
-        $error = "Keterangan harus diisi.";
+        $error = "Keterangan harus diisi";
     } else{
         $stmt = mysqli_prepare($conn, "INSERT INTO complaints (item_id, complaint_type, qty, description) VALUES (?, ?, ?, ?)");
         mysqli_stmt_bind_param($stmt, "isis", $itemId, $type, $qty, $description);

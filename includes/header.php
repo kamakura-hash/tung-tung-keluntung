@@ -1,4 +1,9 @@
 <?php
+// pesan sekali tampil, misalnya setelah menambah ke keranjang
+if(isset($_SESSION['flash'])){
+    $success = $_SESSION['flash'];
+    unset($_SESSION['flash']);
+}
 // isi kolom pencarian di header
 $searchKeyword = "";
 $searchCategory = "";
@@ -16,7 +21,11 @@ if(userRole() == "admin"){
     $menu = array("Anggota" => "admin_members.php", "Produk" => "admin_products.php", "Pesanan" => "admin_orders.php",
         "Pembayaran" => "admin_payments.php", "Rekap" => "admin_report.php");
 } else if(userRole() == "member"){
-    $menu = array("Membership" => "membership.php", "Pesan" => "order.php", "Pesanan Saya" => "dashboard.php");
+    $orderLabel = "Pesan";
+    if(isset($_SESSION['cart'])){
+        $orderLabel = "Keranjang (" . count($_SESSION['cart']) . ")";
+    }
+    $menu = array("Beranda" => "index.php", "Membership" => "membership.php", $orderLabel => "order.php", "Pesanan Saya" => "dashboard.php");
 } else if(userRole() == "distributor"){
     $menu = array("Pesanan" => "distributor_orders.php", "Stok" => "distributor_stock.php",
         "Laporan" => "distributor_reports.php");
@@ -32,6 +41,13 @@ if($isStaff){
         break;
     }
 }
+// halaman turunan ikut menandai tab induknya
+$activeLink = currentPage();
+if($activeLink == "paket.php"){
+    $activeLink = "membership.php";
+} else if($activeLink == "payment.php"){
+    $activeLink = "dashboard.php";
+}
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -45,26 +61,14 @@ if($isStaff){
     <div class="navbar">
         <div class="layout navbar-inner">
             <a class="logo" href="<?= $homeLink ?>"><img src="assets/img/logo.png" alt="Tung Tung Keluntung"></a>
-            <?php if($isStaff){ ?>
+            <?php if(count($menu) > 0){ ?>
                 <div class="tabs">
                     <?php foreach($menu as $label => $link){ ?>
-                        <a href="<?= $link ?>"<?php if(currentPage() == $link){ echo ' class="tab-active"'; } ?>><?= $label ?></a>
+                        <a href="<?= $link ?>"<?php if($activeLink == $link){ echo ' class="tab-active"'; } ?>><?= $label ?></a>
                     <?php } ?>
                 </div>
             <?php } else{ ?>
-                <form class="search-bar" method="get" action="katalog.php">
-                    <select name="category_id">
-                        <option value="">Semua Kategori</option>
-                        <?php while($searchRow = mysqli_fetch_assoc($searchResult)){ ?>
-                            <option value="<?= $searchRow['category_id'] ?>"
-                                <?php if($searchCategory == $searchRow['category_id']){ echo "selected"; } ?>>
-                                <?= e($searchRow['category_name']) ?>
-                            </option>
-                        <?php } ?>
-                    </select>
-                    <input type="text" name="keyword" placeholder="Cari produk atau merek" value="<?= e($searchKeyword) ?>">
-                    <button type="submit" class="btn btn-primary">Cari</button>
-                </form>
+                <?php include "includes/search_bar.php"; ?>
             <?php } ?>
             <div class="nav-right">
                 <?php if(isLoggedIn()){ ?>
@@ -77,15 +81,28 @@ if($isStaff){
             </div>
         </div>
         <?php if(count($menu) > 0 && !$isStaff){ ?>
-            <div class="layout nav-links">
-                <?php foreach($menu as $label => $link){ ?>
-                    <a href="<?= $link ?>"><?= $label ?></a>
-                <?php } ?>
+            <div class="layout search-row">
+                <?php include "includes/search_bar.php"; ?>
             </div>
         <?php } ?>
     </div>
+    <?php if(isset($heroFile)){ include $heroFile; } ?>
     <div class="layout container">
-        <h1><?= e($title) ?></h1>
+        <?php if(!isset($hideTitle)){ ?>
+            <h1><?= e($title) ?></h1>
+        <?php } ?>
+        <?php if(isset($_SESSION['show_verified'])){ ?>
+            <?php unset($_SESSION['show_verified']); ?>
+            <div class="popup" id="popup">
+                <div class="popup-card">
+                    <div class="popup-icon popup-icon-ok">&#10003;</div>
+                    <h2>Akun aktif</h2>
+                    <p>Status verifikasi: <b class="status-ok">Terverifikasi</b></p>
+                    <button type="button" class="btn btn-primary popup-button" onclick="closePopup()">Selesai</button>
+                </div>
+            </div>
+            <script src="assets/js/popup.js"></script>
+        <?php } ?>
         <?php if(isset($success) && $success != ""){ ?>
             <div class="popup" id="popup">
                 <div class="popup-card">

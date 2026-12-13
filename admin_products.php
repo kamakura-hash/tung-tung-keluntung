@@ -11,7 +11,7 @@ $form = array("category_id" => "", "product_name" => "", "brand" => "", "price" 
 if(isset($_GET['delete'])){
     $id = (int) $_GET['delete'];
     if(mysqli_num_rows(mysqli_query($conn, "SELECT item_id FROM order_items WHERE product_id = $id")) > 0){
-        $error = "Produk sudah pernah dipesan, tidak bisa dihapus.";
+        $error = "Produk sudah pernah dipesan, tidak bisa dihapus";
     } else{
         mysqli_query($conn, "DELETE FROM products WHERE product_id = $id");
         $success = "Produk dihapus.";
@@ -33,11 +33,11 @@ if($_SERVER['REQUEST_METHOD'] == "POST"){
     }
     $form = $input;
     if($form['product_name'] == "" || $form['brand'] == "" || $form['unit'] == ""){
-        $error = "Nama, merek, dan satuan harus diisi.";
+        $error = "Nama, merek, dan satuan harus diisi";
     } else if(!isOnlyNumbers($form['price']) || !isOnlyNumbers($form['moq']) || !isOnlyNumbers($form['stock'])){
-        $error = "Harga, MOQ, dan stok harus berupa angka.";
+        $error = "Harga, MOQ, dan stok harus berupa angka";
     } else if(!isDecimalNumber($form['weight_kg'])){
-        $error = "Berat harus berupa angka.";
+        $error = "Berat harus berupa angka";
     } else if($editId == ""){
         $stmt = mysqli_prepare($conn, "INSERT INTO products (category_id, product_name, brand, price, unit, weight_kg, moq, stock) VALUES (?, ?, ?, ?, ?, ?, ?, ?)");
         mysqli_stmt_bind_param($stmt, "ississii", $form['category_id'], $form['product_name'], $form['brand'], $form['price'],

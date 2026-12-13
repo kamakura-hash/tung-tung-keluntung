@@ -53,6 +53,7 @@ CREATE TABLE products (
     weight_kg DECIMAL(6,2) NOT NULL,
     moq INT NOT NULL,
     stock INT NOT NULL DEFAULT 0,
+    image VARCHAR(100) NOT NULL DEFAULT '',
     FOREIGN KEY (category_id) REFERENCES categories(category_id)
 );
 
@@ -113,16 +114,16 @@ INSERT INTO memberships (user_id, package_name, price, proof, start_date, end_da
 
 -- satu kategori per hari
 INSERT INTO categories (category_name, image, requires_prepay) VALUES
-('Minyak Goreng', 'minyak-goreng.png', 0),
-('Mi Instan', 'mi-instan.png', 0),
-('Gula', 'gula.png', 0),
-('Tepung', 'tepung.png', 0),
+('Minyak Goreng & Air Minum', 'minyak-air.png', 0),
+('Mi Instan & Beras', 'mi-beras.png', 0),
+('Gula & Garam', 'gula-garam.png', 0),
+('Tepung & Minuman Kemasan', 'tepung-minuman.png', 0),
 ('Bumbu Dapur', 'bumbu-dapur.png', 0),
-('Tisu', 'tisu.png', 0),
-('Deterjen', 'deterjen.png', 0);
+('Tisu & Snack', 'tisu-snack.png', 0),
+('Deterjen & Sabun', 'deterjen-sabun.png', 0);
 
 INSERT INTO schedules (category_id, day_name) VALUES
-(1, 'Monday'), (2, 'Tuesday'), (3, 'Wednesday'), (4, 'Thursday'), (5, 'Friday'), (6, 'Saturday'), (7, 'Sunday');
+(2, 'Monday'), (1, 'Tuesday'), (3, 'Wednesday'), (4, 'Thursday'), (5, 'Friday'), (6, 'Saturday'), (7, 'Sunday');
 
 INSERT INTO products (category_id, product_name, brand, price, unit, weight_kg, moq, stock) VALUES
 (1, 'Minyak Goreng 2L', 'Bimoli', 210000, 'dus', 12, 8, 100),
@@ -136,3 +137,27 @@ INSERT INTO products (category_id, product_name, brand, price, unit, weight_kg, 
 (5, 'Merica Bubuk', 'Ladaku', 42000, 'pak', 0.2, 20, 200),
 (6, 'Tisu Dapur Calorie Absorb', 'Paseo', 260000, 'dus', 6, 5, 80),
 (7, 'Deterjen Bubuk Japanese Peach', 'Rinso', 230000, 'dus', 10, 8, 80);
+
+-- gambar dan tambahan produk mi instan
+UPDATE products SET image = 'indomie-goreng.png' WHERE brand = 'Indomie' AND product_name = 'Mi Goreng';
+UPDATE products SET product_name = 'Mi Cup Ayam Bawang', image = 'popmie-ayam-bawang.png' WHERE brand = 'Pop Mie' AND product_name = 'Mi Instan Cup';
+INSERT INTO products (category_id, product_name, brand, price, unit, weight_kg, moq, stock, image) VALUES
+(2, 'Mi Goreng', 'Mie Sedaap', 105000, 'dus', 3.5, 10, 200, 'sedaap-goreng.png'),
+(2, 'Mi Instan Ayam Bawang', 'Indomie', 108000, 'dus', 3, 10, 200, 'indomie-ayam-bawang.png'),
+(2, 'Mi Goreng Korean Spicy Chicken', 'Mie Sedaap', 125000, 'dus', 3.5, 10, 200, 'sedaap-korean.png');
+
+-- garam, snack, dan sabun
+INSERT INTO products (category_id, product_name, brand, price, unit, weight_kg, moq, stock, image) VALUES
+(3, 'Garam Beryodium 500g', 'Cap Kapal', 65000, 'dus', 10, 10, 100, 'garam-kapal.png'),
+(6, 'Share It 285g', 'Beng-Beng', 175000, 'dus', 4, 8, 100, 'beng-beng.png'),
+(7, 'Sabun Mandi Cair Family', 'Nuvo', 190000, 'dus', 10, 8, 100, 'nuvo.png');
+
+-- beras dan minuman kemasan
+INSERT INTO products (category_id, product_name, brand, price, unit, weight_kg, moq, stock, image) VALUES
+(2, 'Platinum Beras Premium 5kg', 'Raja', 78000, 'sak', 5, 20, 200, 'raja-beras.png'),
+(4, 'Teh Pucuk Harum Botol', 'Mayora', 65000, 'dus', 9, 10, 150, 'teh-pucuk.png');
+
+-- air minum
+INSERT INTO products (category_id, product_name, brand, price, unit, weight_kg, moq, stock, image) VALUES
+(1, 'Air Mineral Galon 5L', 'Le Minerale', 80000, 'dus', 20, 10, 100, 'leminerale-galon.png'),
+(1, 'Air Mineral Botol 600ml', 'Le Minerale', 48000, 'dus', 15, 20, 150, 'leminerale-botol.png');

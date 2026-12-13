@@ -37,9 +37,9 @@ if($_SERVER['REQUEST_METHOD'] == "POST" && $isOpen){
         }
         if($qty != "" && $qty != "0"){
             if(!isOnlyNumbers($qty)){
-                $error = "Jumlah harus berupa angka.";
+                $error = "Jumlah harus berupa angka";
             } else if($qty > $product['stock']){
-                $error = "Stok " . $product['brand'] . " tidak cukup.";
+                $error = "Stok " . $product['brand'] . " tidak cukup";
             } else{
                 $items[] = array("product_id" => $id, "qty" => (int) $qty, "price" => $product['price']);
                 $total = $total + $qty * $product['price'];
@@ -51,13 +51,13 @@ if($_SERVER['REQUEST_METHOD'] == "POST" && $isOpen){
     }
     if($error == ""){
         if(count($items) == 0){
-            $error = "Isi jumlah minimal satu produk.";
+            $error = "Isi jumlah minimal satu produk";
         } else if($address == ""){
-            $error = "Alamat pengiriman harus diisi.";
+            $error = "Alamat pengiriman harus diisi";
         } else if($method != "COD" && $method != "Transfer" && $method != "DP"){
-            $error = "Pilih cara pembayaran.";
+            $error = "Pilih cara pembayaran";
         } else if($needPrepay && $method == "COD"){
-            $error = "Pesanan berisi rokok wajib Transfer atau DP.";
+            $error = "Pesanan berisi rokok wajib Transfer atau DP";
         }
     }
     if($error == ""){
@@ -72,6 +72,7 @@ if($_SERVER['REQUEST_METHOD'] == "POST" && $isOpen){
             mysqli_stmt_bind_param($stmt, "iiii", $orderId, $item['product_id'], $item['qty'], $item['price']);
             mysqli_stmt_execute($stmt);
         }
+        unset($_SESSION['cart']);
         if($method == "COD"){
             header("Location: dashboard.php?message=ordered");
         } else{
@@ -96,7 +97,7 @@ include "includes/header.php";
                                 <td><?= e($product['brand']) ?> - <?= e($product['product_name']) ?></td>
                                 <td><?= rupiah($product['price']) ?> / <?= e($product['unit']) ?></td>
                                 <td><?= $product['stock'] ?></td>
-                                <td><input type="number" min="0" name="qty[<?= $product['product_id'] ?>]" value="0"></td>
+                                <td><input type="number" min="0" name="qty[<?= $product['product_id'] ?>]" value="<?= isset($_SESSION['cart'][$product['product_id']]) ? $_SESSION['cart'][$product['product_id']] : 0 ?>"></td>
                             </tr>
                         <?php } ?>
                     </table>

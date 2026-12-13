@@ -23,18 +23,9 @@ include "includes/header.php";
         <?php if(mysqli_num_rows($products) == 0){ ?>
             <div class="card"><p>Produk tidak ditemukan.</p></div>
         <?php } ?>
-        <div class="doctor-grid">
+        <div class="product-grid">
             <?php while($product = mysqli_fetch_assoc($products)){ ?>
-                <div class="card doctor-card">
-                    <h3><?= e($product['brand']) ?></h3>
-                    <p><?= e($product['product_name']) ?></p>
-                    <p><b>Kategori:</b> <?= e($product['category_name']) ?></p>
-                    <p class="price"><?= rupiah($product['price']) ?> / <?= e($product['unit']) ?></p>
-                    <p><b>Stok:</b> <?= $product['stock'] > 0 ? "Tersedia" : "Habis" ?></p>
-                    <p><b>Dijual hari:</b> <?= categoryDays($conn, $product['category_id']) ?></p>
-                    <br>
-                    <a class="btn btn-outline btn-sm" href="produk.php?product_id=<?= $product['product_id'] ?>">Lihat Produk</a>
-                </div>
+                <?php include "includes/product_card.php"; ?>
             <?php } ?>
         </div>
 <?php include "includes/footer.php"; ?>

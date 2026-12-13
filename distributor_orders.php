@@ -18,7 +18,7 @@ if($_SERVER['REQUEST_METHOD'] == "POST"){
         $weight = 0;
         while($row = mysqli_fetch_assoc($result)){
             if($row['stock'] < $row['qty']){
-                $error = "Stok " . $row['brand'] . " tidak cukup. Perbarui stok dulu.";
+                $error = "Stok " . $row['brand'] . " tidak cukup. Perbarui stok dulu";
             }
             $weight = $weight + $row['qty'] * $row['weight_kg'];
             $items[] = $row;

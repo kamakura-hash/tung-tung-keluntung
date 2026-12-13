@@ -1,4 +1,4 @@
-// slideshow dengan tombol sebelumnya dan berikutnya
+// slideshow berganti sendiri tiap 5 detik
 var slideNumber = 0;
 var slideTotal = 3;
 
@@ -7,7 +7,6 @@ function showSlide(){
         document.getElementById("slide" + i).style.display = "none";
     }
     document.getElementById("slide" + slideNumber).style.display = "flex";
-    document.getElementById("slideCount").innerHTML = (slideNumber + 1) + " / " + slideTotal;
 }
 
 function nextSlide(){
@@ -18,10 +17,4 @@ function nextSlide(){
     showSlide();
 }
 
-function previousSlide(){
-    slideNumber = slideNumber - 1;
-    if(slideNumber < 0){
-        slideNumber = slideTotal - 1;
-    }
-    showSlide();
-}
+setInterval(nextSlide, 5000);

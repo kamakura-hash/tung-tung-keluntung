@@ -1,6 +1,7 @@
 <?php
 require_once "includes/init.php";
 $title = "Paket Membership";
+$hideTitle = true;
 $packages = membershipPackages();
 $normalPrice = $packages[0]['price'] * 2; // 6 bulan kalau dibeli 2 kali paket 3 bulan
 $saving = $normalPrice - $packages[1]['price'];
@@ -10,7 +11,7 @@ foreach($packages as $package){
 }
 include "includes/header.php";
 ?>
-        <h2 class="member-title">Gabung membership dulu, baru bisa checkout</h2>
+        <h1 class="member-title">Gabung membership dulu, baru bisa checkout</h1>
         <p class="subtitle member-subtitle">Daftar, tunggu verifikasi Admin, lalu bayar paketnya. Setelah aktif, kamu bisa memesan.</p>
         <div class="member-grid">
             <div class="member-card">
@@ -55,4 +56,10 @@ include "includes/header.php";
                 </div>
             </div>
         </div>
+<?php if(userRole() == "member" && !hasActiveMembership($conn, $_SESSION['user_id'])){ ?>
+            <div class="member-choice">
+                <a class="btn btn-primary" href="membership.php">Daftar Member</a>
+                <a class="btn btn-outline" href="index.php">Nanti Dulu</a>
+            </div>
+        <?php } ?>
 <?php include "includes/footer.php"; ?>

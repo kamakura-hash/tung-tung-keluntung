@@ -1,6 +1,8 @@
 <?php
 // pemesanan dibuka jam 00.00 dan ditutup (close order) jam 15.00 setiap hari
 $deadlineHour = 15;
+// MODE UJI: true = membership langsung aktif tanpa konfirmasi Admin. Ubah ke false untuk alur asli
+$autoConfirmMembership = true;
 
 function e($value){
     return htmlspecialchars("" . $value);

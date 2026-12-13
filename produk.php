@@ -15,21 +15,35 @@ if(mysqli_num_rows($result) == 0){
 }
 $product = mysqli_fetch_assoc($result);
 $title = $product['brand'] . " - " . $product['product_name'];
+// nama produk ditulis di dalam kartu, bukan di atasnya
+$hideTitle = true;
 include "includes/header.php";
 ?>
-        <div class="card doctor-card">
-            <p><b>Kategori:</b> <?= e($product['category_name']) ?></p>
-            <p class="price"><?= rupiah($product['price']) ?> / <?= e($product['unit']) ?></p>
-            <p><b>Stok:</b> <?= $product['stock'] ?></p>
-            <p><b>Minimum order gabungan (MOQ):</b> <?= $product['moq'] ?> <?= e($product['unit']) ?></p>
-            <p><b>Dijual hari:</b> <?= categoryDays($conn, $product['category_id']) ?></p>
-            <p><b>Pembayaran:</b> <?= $product['requires_prepay'] == 1 ? "wajib Transfer atau DP" : "COD atau Transfer" ?></p>
+        <div class="card detail-card">
+            <div class="detail-photo">
+                <?php if($product['image'] != ""){ ?>
+                    <img src="assets/img/produk/<?= e($product['image']) ?>" alt="<?= e($title) ?>">
+                <?php } else{ ?>
+                    <span>Belum ada foto</span>
+                <?php } ?>
+            </div>
+            <div>
+                <h1 class="detail-name"><?= e($title) ?></h1>
+                <p class="detail-price"><?= rupiah($product['price']) ?> <span>/ <?= e($product['unit']) ?></span></p>
+                <div class="detail-row"><span>Kategori</span><b><?= e($product['category_name']) ?></b></div>
+                <div class="detail-row"><span>Minimal beli</span><b>1 <?= e($product['unit']) ?></b></div>
+                <div class="detail-row"><span>Stok</span><b><?= $product['stock'] ?> <?= e($product['unit']) ?></b></div>
+                <div class="detail-row"><span>Minimum order gabungan (MOQ)</span><b><?= $product['moq'] ?> <?= e($product['unit']) ?></b></div>
+                <div class="detail-row"><span>Dijual hari</span><b><?= categoryDays($conn, $product['category_id']) ?></b></div>
+                <div class="detail-row"><span>Pembayaran</span><b><?= $product['requires_prepay'] == 1 ? "Wajib Transfer atau DP" : "COD atau Transfer" ?></b></div>
+                <?php if(!isOpenToday($conn, $product['category_id'])){ ?>
+                    <p class="detail-closed">Kategori ini tidak dibuka untuk dipesan sekarang</p>
+                <?php } else if(userRole() == "member"){ ?>
+                    <a class="btn btn-primary detail-button" href="order.php">Pesan</a>
+                <?php } else if(userRole() == "guest"){ ?>
+                    <a class="btn btn-primary detail-button" href="register.php">Daftar untuk Memesan</a>
+                <?php } ?>
+            </div>
         </div>
-        <?php if(!isOpenToday($conn, $product['category_id'])){ ?>
-            <p class="form-note">Kategori ini tidak dibuka untuk dipesan sekarang.</p>
-        <?php } else if(userRole() == "member"){ ?>
-            <a class="btn btn-primary" href="order.php">Pesan</a>
-        <?php } else if(userRole() == "guest"){ ?>
-            <a class="btn btn-primary" href="register.php">Daftar untuk Memesan</a>
-        <?php } ?>
+<?php include "includes/progress_card.php"; ?>
 <?php include "includes/footer.php"; ?>

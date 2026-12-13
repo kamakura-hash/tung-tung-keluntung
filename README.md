@@ -17,13 +17,13 @@
 ## Jadwal jual
 | Hari | Kategori |
 |---|---|
-| Senin | Minyak Goreng |
-| Selasa | Mi Instan |
-| Rabu | Gula |
-| Kamis | Tepung |
+| Senin | Mi Instan & Beras |
+| Selasa | Minyak Goreng & Air Minum |
+| Rabu | Gula & Garam |
+| Kamis | Tepung & Minuman Kemasan |
 | Jumat | Bumbu Dapur |
-| Sabtu | Tisu |
-| Minggu | Deterjen |
+| Sabtu | Tisu & Snack |
+| Minggu | Deterjen & Sabun |
 
 Pemesanan dibuka jam 00.00 dan ditutup (close order) jam 15.00 setiap hari.
 

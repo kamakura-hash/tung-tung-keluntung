@@ -1,14 +1,21 @@
     <!--Penutup div container yang dibuka di header.php-->
     </div>
     <footer class="footer">
+        <?php if(isset($landing)){ ?>
+            <div class="layout lp-footer-top">
+                <a class="lp-footer-logo" href="index.php"><img src="assets/img/logo.png" alt="Tung Tung Keluntung"></a>
+                <p>Grosir untuk toko kecil, pesanan digabung sampai memenuhi MOQ distributor.</p>
+            </div>
+        <?php } ?>
         <!--Footer versi toko dan tamu yang disusun 3 kolom. Code ini sama kayak materi PPT sesi 4 tentang menyusun layout pakai grid-->
         <?php if(!$isStaff){ ?>
             <div class="layout footer-grid">
                 <div>
                     <h3>Bantuan</h3>
-                    <a href="bantuan.php#cara-belanja">Cara Belanja</a>
-                    <a href="bantuan.php#ketentuan">Syarat &amp; Ketentuan</a>
-                    <a href="paket.php">Membership</a>
+                    <a href="<?= isset($landing) ? '#cara-belanja' : 'bantuan.php#cara-belanja' ?>">Cara Belanja</a>
+                    <a href="<?= isset($landing) ? '#keunggulan' : 'bantuan.php#ketentuan' ?>">Syarat &amp; Ketentuan</a>
+                    <a href="<?= isset($landing) ? '#membership' : 'paket.php' ?>">Membership</a>
+
                     <h3 class="footer-gap">Metode Pembayaran</h3>
                     <!--Badge metode pembayaran yang tersedia-->
                     <div class="footer-badges">
@@ -19,9 +26,14 @@
                 </div>
                 <div>
                     <h3>Info TTK</h3>
-                    <a href="bantuan.php#tentang">Tentang TTK</a>
-                    <a href="bantuan.php#jadwal">Jadwal Jual</a>
-                    <a href="katalog.php">Katalog Produk</a>
+                    <a href="<?= isset($landing) ? '#kenapa-ttk' : 'bantuan.php#tentang' ?>">Tentang TTK</a>
+                    <a href="<?= isset($landing) ? '#jadwal' : 'bantuan.php#jadwal' ?>">Jadwal Jual</a>
+                    <?php if(isLoggedIn()){ ?>
+                        <a href="katalog.php">Katalog Produk</a>
+                    <?php } else{ ?>
+                        <a href="register.php">Daftar Anggota</a>
+                    <?php } ?>
+
                     <h3 class="footer-gap">Metode Pengiriman</h3>
                     <div class="footer-badges">
                         <span>Kurir Ekspedisi</span>

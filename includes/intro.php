@@ -27,10 +27,10 @@ $introPackages = membershipPackages();
                         </div>
                         <div class="intro-item">
                             <div class="intro-art intro-art-photo">
-                                <p class="intro-art-title">Cek stok, harga &amp; jadwal kategori 24 jam</p>
+                                <p class="intro-art-title">Harga grosir &amp; jadwal kategori teratur</p>
                             </div>
-                            <h3>Katalog Transparan</h3>
-                            <p>Tamu bebas cek harga dan stok. Daftar, verifikasi usaha, lalu aktifkan membership untuk checkout</p>
+                            <h3>Khusus Anggota Usaha</h3>
+                            <p>Daftar akun usaha, verifikasi Admin, lalu aktifkan membership untuk mengakses katalog dan pemesanan grosir</p>
                         </div>
                         <div class="intro-item">
                             <div class="intro-art intro-art-photo intro-art-hp">

@@ -367,11 +367,12 @@ function currentPage(){
 }
 //Kalau session user_id ada, berarti sudah login. Referensinya PPT sesi 7 bagian session
 function isLoggedIn(){
-    return isset($_SESSION['user_id']);
+    //Nama ikut dicek karena session di localhost bisa terisi project lain yang tidak menyimpan nama
+    return isset($_SESSION['user_id']) && isset($_SESSION['name']);
 }
 //Ambil role user (admin, distributor, atau member). Yang belum login dianggap guest
 function userRole(){
-    if(isset($_SESSION['role'])){
+    if(isLoggedIn() && isset($_SESSION['role'])){
         return $_SESSION['role'];
     }
     return "guest";

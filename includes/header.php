@@ -32,7 +32,7 @@ if(userRole() == "admin"){
         //count menghitung berapa jenis barang di cart
         $orderLabel = "Keranjang (" . count($_SESSION['cart']) . ")";
     }
-    $menu = array("Beranda" => "index.php", "Membership" => "membership.php", $orderLabel => "order.php", "Pesanan Saya" => "dashboard.php");
+    $menu = array("Beranda" => "beranda.php", "Membership" => "membership.php", $orderLabel => "order.php", "Pesanan Saya" => "dashboard.php");
 //Menu distributor
 } else if(userRole() == "distributor"){
     $menu = array("Pesanan" => "distributor_orders.php", "Stok" => "distributor_stock.php",
@@ -66,7 +66,7 @@ if(userRole() == "admin" || userRole() == "distributor"){
 }
 //Untuk Admin dan distributor, klik logo membawa ke menu pertama mereka, bukan ke home toko
 $isStaff = userRole() == "admin" || userRole() == "distributor";
-$homeLink = "index.php";
+$homeLink = userRole() == "member" ? "beranda.php" : "index.php";
 if($isStaff){
     foreach($menu as $link){
         //Ambil link pertama lalu berhenti
@@ -92,12 +92,15 @@ if($activeLink == "paket.php"){
     <link rel="icon" type="image/png" href="assets/img/favicon.png">
     <!--?v=34 supaya browser mengambil CSS yang baru, bukan yang tersimpan di cache-->
     <link rel="stylesheet" href="assets/css/style.css?v=34">
+    <?php if(isset($landing)){ ?>
+    <link rel="stylesheet" href="assets/css/landing.css?v=2">
+    <?php } ?>
 </head>
-<body>
+<body<?php if(isset($landing)){ echo ' id="atas" class="lp-page"'; } ?>>
     <!--Navbar: logo di kiri, menu di tengah, button login atau logout di kanan. Dasarnya dari PPT sesi 4: menyusun layout pakai flexbox-->
     <header class="navbar">
         <div class="layout navbar-inner">
-            <a class="logo" href="<?= $homeLink ?>"><img src="assets/img/logo.png" alt="Tung Tung Keluntung"></a>
+            <a class="logo" href="<?= isset($landing) ? '#atas' : $homeLink ?>"><img src="assets/img/logo.png" alt="Tung Tung Keluntung"></a>
             <!--Kalau ada menu, tampilkan menu. Kalau tamu (menu kosong), tempatnya diisi search bar-->
             <?php if(count($menu) > 0){ ?>
                 <nav class="tabs">
@@ -105,6 +108,14 @@ if($activeLink == "paket.php"){
                     <?php foreach($menu as $label => $link){ ?>
                         <a href="<?= $link ?>"<?php if($activeLink == $link){ echo ' class="tab-active"'; } ?>><?= $label ?></a>
                     <?php } ?>
+                </nav>
+            <?php } else if(isset($landing)){ ?>
+                <nav class="tabs" id="lpNavTabs" aria-label="Navigasi bagian landing page">
+                    <a href="#jadwal">Jadwal Belanja</a>
+                    <a href="#kenapa-ttk">Kenapa TTK</a>
+                    <a href="#keunggulan">Ekosistem</a>
+                    <a href="#membership">Membership</a>
+                    <a href="#cara-belanja">Cara Belanja</a>
                 </nav>
             <?php } else{ ?>
                 <?php include "includes/search_bar.php"; ?>
@@ -122,7 +133,7 @@ if($activeLink == "paket.php"){
             </div>
         </div>
         <!--Untuk toko, search bar ditaruh di baris kedua di bawah menu-->
-        <?php if(count($menu) > 0 && !$isStaff){ ?>
+        <?php if(count($menu) > 0 && !$isStaff && !isset($landing)){ ?>
             <div class="layout search-row">
                 <?php include "includes/search_bar.php"; ?>
             </div>
@@ -130,8 +141,12 @@ if($activeLink == "paket.php"){
     </header>
     <!--Slideshow dipasang di sini, tapi cuma kalau page-nya minta (yaitu home)-->
     <?php if(isset($heroFile)){ include $heroFile; } ?>
+    <?php if(isset($landing)){ ?>
+    <div class="lp-main">
+    <?php } else{ ?>
     <!--Page dashboard diberi class tambahan dash supaya lebih lebar-->
     <div class="layout container<?php if(isset($dashboard)){ echo ' dash'; } ?>">
+    <?php } ?>
         <!--Judul page. Dashboard dan beberapa page sengaja tidak pakai judul-->
         <?php if(!isset($hideTitle) && !isset($dashboard)){ ?>
             <h1><?= e($title) ?></h1>

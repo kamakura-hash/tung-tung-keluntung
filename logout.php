@@ -2,8 +2,8 @@
 require_once "includes/init.php";
 //Kosongkan data session
 $_SESSION = array();
-//Hancurkan session, lalu kembali ke beranda sebagai tamu. Dasarnya dari PPT sesi 7: session
+//Hancurkan session, lalu kembali ke landing page (index.php) sebagai tamu. Dasarnya dari PPT sesi 7: session
 session_destroy();
-header("Location: beranda.php");
+header("Location: index.php");
 exit();
 ?>

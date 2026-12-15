@@ -1,5 +1,5 @@
-<!--File ini isinya fungsi-fungsi yang dipakai berulang di banyak page, jadi cukup ditulis sekali di sini-->
 <?php
+//File ini isinya fungsi-fungsi yang dipakai berulang di banyak page, jadi cukup ditulis sekali di sini
 //Panjang password paling sedikit. Dibuat constant karena nilainya tidak boleh berubah. Bisa dilihat lagi di PPT sesi 7, materi constant
 define("MIN_PASSWORD", 8);
 //Jam tutup pesanan (format 24 jam). Lewat jam ini, toko sudah tidak bisa pesan atau membatalkan
